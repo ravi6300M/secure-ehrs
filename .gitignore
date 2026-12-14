@@ -1,0 +1,17 @@
+/target/
+/ehr-db/
+/ehr-data/
+/server.log
+/server-error.log
+*.log
+*.pdf
+.env
+.env.*
+!.env.example
+/.vscode/settings.json
+/.github/modernize/
+*.mv.db
+*.trace.db
+*.lock.db
+/src/main/resources/application-local.properties
+/src/main/resources/application-*-local.properties

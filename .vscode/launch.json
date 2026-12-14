@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Launch Secure EHR",
+            "request": "launch",
+            "mainClass": "edu.ehr.SecureEhrApplication",
+            "projectName": "edu.ehr-secure-ehr",
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}
