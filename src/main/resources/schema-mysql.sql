@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
     email VARCHAR(254) NOT NULL UNIQUE,
     password_hash VARCHAR(100) NOT NULL,
     display_name VARCHAR(120) NOT NULL,
+    specialty VARCHAR(40) NULL,
     role VARCHAR(20) NOT NULL,
     verified BOOLEAN NOT NULL DEFAULT FALSE,
     age INT NULL,
@@ -36,6 +37,7 @@ CREATE TABLE IF NOT EXISTS medical_records (
     storage_key VARCHAR(80) NOT NULL UNIQUE,
     content_hash CHAR(64) NOT NULL,
     title VARCHAR(120) NOT NULL,
+    record_type VARCHAR(32) NOT NULL DEFAULT 'GENERAL',
     disease VARCHAR(160) NULL,
     treatment_plan VARCHAR(1000) NULL,
     medicine_used_encrypted VARCHAR(4096) NULL,
@@ -47,6 +49,27 @@ CREATE TABLE IF NOT EXISTS medical_records (
     CONSTRAINT fk_records_patient FOREIGN KEY (patient_id) REFERENCES users(id),
     CONSTRAINT fk_records_author FOREIGN KEY (created_by) REFERENCES users(id),
     INDEX idx_records_patient (patient_id, created_at)
+);
+
+CREATE TABLE IF NOT EXISTS op_registrations (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    doctor_id BIGINT NOT NULL,
+    patient_name_encrypted VARCHAR(2048) NOT NULL,
+    email_encrypted VARCHAR(2048) NULL,
+    mobile_number_encrypted VARCHAR(2048) NOT NULL,
+    age INT NOT NULL,
+    requested_date DATE NOT NULL,
+    requested_time TIME NOT NULL,
+    treatment_type VARCHAR(40) NOT NULL,
+    treatment_request_encrypted VARCHAR(4096) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    doctor_response_encrypted VARCHAR(4096) NULL,
+    sms_status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    CONSTRAINT fk_op_doctor FOREIGN KEY (doctor_id) REFERENCES users(id),
+    INDEX idx_op_created (created_at),
+    INDEX idx_op_doctor (doctor_id, created_at)
 );
 
 CREATE TABLE IF NOT EXISTS medical_attachments (

@@ -33,18 +33,19 @@ public class EhrController {
                                       @Size(max = 80) String billNumber,
                                       @jakarta.validation.constraints.DecimalMin("0.00")
                                       @jakarta.validation.constraints.Digits(integer = 10, fraction = 2)
-                                      BigDecimal billAmount) { }
+                                      BigDecimal billAmount,
+                                      @Size(max = 32) String recordType) { }
     public record GrantResponse(long id, long doctorId, String doctorEmail,
                                 String source, Instant expiresAt, Instant revokedAt) { }
     public record RecordSummary(long id, long patientId, String title, String contentHash, Instant createdAt,
                                 String disease, String treatmentPlan, String medicineUsed,
                                 String patientName, Integer patientAge,
-                                String patientMobile, String patientNationalId, String encounterType,
+                                String patientMobile, String patientNationalId, String recordType, String encounterType,
                                 Integer treatmentDays, String billNumber, BigDecimal billAmount) { }
     public record RecordResponse(long id, long patientId, String title, String content, String contentHash,
                                  Instant createdAt, String disease, String treatmentPlan, String medicineUsed,
                                  String patientName,
-                                 Integer patientAge, String patientMobile, String patientNationalId,
+                                 Integer patientAge, String patientMobile, String patientNationalId, String recordType,
                                  String encounterType, Integer treatmentDays, String billNumber,
                                  BigDecimal billAmount) { }
     public record AccessLogResponse(Instant createdAt, String action, String outcome,
@@ -80,7 +81,7 @@ public class EhrController {
         }
         RecordSummary record = summary(ehr.add(patientId, actor, body.title(), body.content(),
                 body.disease(), body.treatmentPlan(), body.medicineUsed(), body.encounterType(),
-                body.treatmentDays(), body.billNumber(), body.billAmount()));
+                body.treatmentDays(), body.billNumber(), body.billAmount(), body.recordType()));
         audit.record(actor, patientId, "RECORD_CREATED", record.contentHash());
         return record;
     }
@@ -138,7 +139,7 @@ public class EhrController {
         }
         MedicalRecord record = ehr.update(recordId, patientId, body.title(), body.content(),
                 body.disease(), body.treatmentPlan(), body.medicineUsed(), body.encounterType(),
-                body.treatmentDays(), body.billNumber(), body.billAmount());
+                body.treatmentDays(), body.billNumber(), body.billAmount(), body.recordType());
         audit.record(actor, patientId, "RECORD_UPDATED", record.getContentHash());
         return summary(record);
     }
@@ -175,7 +176,7 @@ public class EhrController {
         requireRole(actor, Role.ADMIN);
         RecordSummary record = summary(ehr.add(patientId, actor, body.title(), body.content(),
                 body.disease(), body.treatmentPlan(), body.medicineUsed(), body.encounterType(),
-                body.treatmentDays(), body.billNumber(), body.billAmount()));
+                body.treatmentDays(), body.billNumber(), body.billAmount(), body.recordType()));
         audit.record(actor, patientId, "ADMIN_RECORD_CREATED", record.contentHash());
         return record;
     }
@@ -260,7 +261,7 @@ public class EhrController {
                 r.getDisease(), r.getTreatmentPlan(), storage.decryptText(r.getMedicineUsedEncrypted()),
                 patient.getDisplayName(), patient.getAge(),
                 storage.decryptText(patient.getMobileNumberEncrypted()),
-                storage.decryptText(patient.getNationalIdEncrypted()), r.getEncounterType(), r.getTreatmentDays(),
+                storage.decryptText(patient.getNationalIdEncrypted()), r.getRecordType(), r.getEncounterType(), r.getTreatmentDays(),
                 r.getBillNumber(), r.getBillAmount());
     }
 
@@ -269,7 +270,7 @@ public class EhrController {
         return new RecordSummary(r.getId(), patient.getId(), r.getTitle(), null, r.getCreatedAt(),
                 r.getDisease(), null, storage.decryptText(r.getMedicineUsedEncrypted()),
                 patient.getDisplayName(), patient.getAge(),
-                null, null, r.getEncounterType(), r.getTreatmentDays(), r.getBillNumber(), r.getBillAmount());
+                null, null, r.getRecordType(), r.getEncounterType(), r.getTreatmentDays(), r.getBillNumber(), r.getBillAmount());
     }
 
     private RecordResponse patientRead(MedicalRecord r) {
@@ -277,7 +278,7 @@ public class EhrController {
         return new RecordResponse(r.getId(), patient.getId(), r.getTitle(), null, null, r.getCreatedAt(),
                 r.getDisease(), null, storage.decryptText(r.getMedicineUsedEncrypted()),
                 patient.getDisplayName(), patient.getAge(),
-                null, null, r.getEncounterType(), r.getTreatmentDays(), r.getBillNumber(), r.getBillAmount());
+                null, null, r.getRecordType(), r.getEncounterType(), r.getTreatmentDays(), r.getBillNumber(), r.getBillAmount());
     }
 
     private RecordResponse read(MedicalRecord r) {
@@ -287,7 +288,7 @@ public class EhrController {
                 r.getDisease(), r.getTreatmentPlan(), storage.decryptText(r.getMedicineUsedEncrypted()),
                 patient.getDisplayName(), patient.getAge(),
                 storage.decryptText(patient.getMobileNumberEncrypted()),
-                storage.decryptText(patient.getNationalIdEncrypted()), r.getEncounterType(), r.getTreatmentDays(),
+                storage.decryptText(patient.getNationalIdEncrypted()), r.getRecordType(), r.getEncounterType(), r.getTreatmentDays(),
                 r.getBillNumber(), r.getBillAmount());
     }
 

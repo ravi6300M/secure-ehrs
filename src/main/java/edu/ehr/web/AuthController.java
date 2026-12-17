@@ -1,20 +1,28 @@
 package edu.ehr.web;
 
 import edu.ehr.domain.Role;
+import edu.ehr.domain.DoctorSpecialty;
 import edu.ehr.domain.UserAccount;
 import edu.ehr.repo.UserAccountRepository;
 import edu.ehr.security.JwtService;
 import edu.ehr.service.RecordStorage;
+import edu.ehr.service.AuditService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 import java.nio.charset.StandardCharsets;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.core.Authentication;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.ResponseCookie;
+import java.time.Duration;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -22,24 +30,27 @@ public class AuthController {
     public record RegisterRequest(@Email @NotBlank String email,
                                   @NotBlank @Size(min = 12, max = 72) String password,
                                   @NotBlank @Size(max = 120) String displayName,
-                                  Role role) { }
+                                  @Size(max = 30) @Pattern(regexp = "^(?:\\+?[0-9][0-9 .()\\-]{6,24})?$") String mobileNumber,
+                                  Role role, DoctorSpecialty specialty) { }
     public record LoginRequest(@Email @NotBlank String email, @NotBlank String password) { }
-    public record AuthResponse(String accessToken, long userId, String role, String displayName) { }
+    public record AuthResponse(long userId, String role, String displayName) { }
     public record ProfileResponse(long userId, String email, String displayName, Integer age,
                                   String mobileNumber, String nationalId,
-                                  String role, boolean verified) { }
+                                  String role, boolean verified, String specialty) { }
 
     private final UserAccountRepository users;
     private final PasswordEncoder passwords;
     private final JwtService jwt;
     private final RecordStorage storage;
+    private final AuditService audit;
 
     public AuthController(UserAccountRepository users, PasswordEncoder passwords, JwtService jwt,
-                          RecordStorage storage) {
+                          RecordStorage storage, AuditService audit) {
         this.users = users;
         this.passwords = passwords;
         this.jwt = jwt;
         this.storage = storage;
+        this.audit = audit;
     }
 
     @PostMapping("/register")
@@ -59,32 +70,69 @@ public class AuthController {
         }
         UserAccount user = users.save(new UserAccount(email, passwords.encode(request.password()),
                 request.displayName().trim(), request.role()));
-        return response(user, false);
+        user.setMobileNumberEncrypted(storage.encryptText(request.mobileNumber()));
+        user.setSpecialty((request.specialty() == null ? DoctorSpecialty.GENERAL_PRACTICE : request.specialty()).name());
+        user = users.save(user);
+        return response(user);
     }
 
     @PostMapping("/login")
-    public AuthResponse login(@Valid @RequestBody LoginRequest request) {
-        UserAccount user = users.findByEmailIgnoreCase(request.email().trim())
-                .filter(account -> passwords.matches(request.password(), account.getPasswordHash()))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials"));
+    public AuthResponse login(@Valid @RequestBody LoginRequest request,
+                              HttpServletRequest servletRequest, HttpServletResponse servletResponse) {
+        UserAccount user = users.findByEmailIgnoreCase(request.email().trim()).orElse(null);
+        if (user == null || !passwords.matches(request.password(), user.getPasswordHash())) {
+            audit.recordRequest(user == null ? null : user.getId(),
+                    user != null && user.getRole() == Role.PATIENT ? user.getId() : null,
+                    "LOGIN_FAILURE", "FAILURE");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
+        }
         if (!user.isVerified()) {
+            audit.recordRequest(user.getId(), user.getRole() == Role.PATIENT ? user.getId() : null,
+                    "LOGIN_FAILURE_UNVERIFIED", "FAILURE");
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Healthcare provider account is not verified");
         }
-        return response(user, true);
+        audit.recordRequest(user.getId(), user.getRole() == Role.PATIENT ? user.getId() : null,
+                "LOGIN_SUCCESS", "SUCCESS");
+        setAuthCookie(user, servletRequest, servletResponse);
+        return response(user);
+    }
+
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout(HttpServletRequest request, HttpServletResponse response) {
+        response.addHeader("Set-Cookie", authCookie("", request.isSecure(), 0).toString());
+        response.addHeader("Set-Cookie", ResponseCookie.from("XSRF-TOKEN", "")
+                .path("/").secure(request.isSecure()).sameSite("Strict").maxAge(Duration.ZERO).build().toString());
+    }
+
+    @GetMapping("/csrf")
+    public Map<String, String> csrf(org.springframework.security.web.csrf.CsrfToken token) {
+        return Map.of("token", token.getToken());
     }
 
     @GetMapping("/profile")
     public ProfileResponse profile(Authentication authentication) {
         UserAccount user = users.findById(Long.valueOf(authentication.getName()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found"));
+        audit.recordRequest(user.getId(), user.getRole() == Role.PATIENT ? user.getId() : null,
+                "PROFILE_READ", "SUCCESS");
         return new ProfileResponse(user.getId(), user.getEmail(), user.getDisplayName(),
                 user.getAge(), storage.decryptText(user.getMobileNumberEncrypted()),
                 storage.decryptText(user.getNationalIdEncrypted()), user.getRole().name(),
-                user.isVerified());
+                user.isVerified(), user.getSpecialty());
     }
 
-    private AuthResponse response(UserAccount user, boolean issueToken) {
-        return new AuthResponse(issueToken ? jwt.issue(user) : null, user.getId(),
-                user.getRole().name(), user.getDisplayName());
+    private AuthResponse response(UserAccount user) {
+        return new AuthResponse(user.getId(), user.getRole().name(), user.getDisplayName());
+    }
+
+    private void setAuthCookie(UserAccount user, HttpServletRequest request, HttpServletResponse response) {
+        response.addHeader("Set-Cookie", authCookie(jwt.issue(user), request.isSecure(), jwt.ttlSeconds()).toString());
+    }
+
+    private ResponseCookie authCookie(String value, boolean secure, long maxAgeSeconds) {
+        return ResponseCookie.from("EHR_AUTH", value)
+                .httpOnly(true).secure(secure).sameSite("Strict").path("/")
+                .maxAge(Duration.ofSeconds(maxAgeSeconds)).build();
     }
 }

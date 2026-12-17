@@ -5,6 +5,8 @@
 /server-error.log
 *.log
 *.pdf
+!docs/
+!docs/*.pdf
 .env
 .env.*
 !.env.example
@@ -15,3 +17,6 @@
 *.lock.db
 /src/main/resources/application-local.properties
 /src/main/resources/application-*-local.properties
+/.idea/
+*.iml
+hs_err_pid*.log

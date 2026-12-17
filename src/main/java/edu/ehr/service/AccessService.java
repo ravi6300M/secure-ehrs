@@ -51,7 +51,8 @@ public class AccessService {
         return grants.findByPatient_IdAndDoctor_IdAndRevokedAtIsNullAndExpiresAtAfter(
                         patientId, doctorId, Instant.now()).stream()
                 .filter(grant -> grant.getSource() == AccessGrant.Source.CREATOR_DOCTOR
-                        || grant.getSource() == AccessGrant.Source.ADMINISTRATOR)
+                        || grant.getSource() == AccessGrant.Source.ADMINISTRATOR
+                        || grant.getSource() == AccessGrant.Source.PATIENT_SELECTION)
                 .findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN,
                         "A creator or administrator access grant is required for this patient"));

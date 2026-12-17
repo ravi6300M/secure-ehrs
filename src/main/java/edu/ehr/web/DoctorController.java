@@ -12,6 +12,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import org.springframework.http.HttpStatus;
@@ -29,7 +30,7 @@ public class DoctorController {
                                        @NotBlank @Size(max = 120) String displayName,
                                        @NotNull @jakarta.validation.constraints.Min(0)
                                        @jakarta.validation.constraints.Max(130) Integer age,
-                                       @Size(max = 30) String mobileNumber,
+                                       @Size(max = 30) @Pattern(regexp = "^(?:\\+?[0-9][0-9 .()\\-]{6,24})?$") String mobileNumber,
                                        @Size(max = 40) String nationalId) { }
     public record UpdatePatientRequest(@NotBlank @Size(max = 120) String displayName,
                                        @NotNull @jakarta.validation.constraints.Min(0)
@@ -100,6 +101,7 @@ public class DoctorController {
         UserAccount patient = users.findById(patientId)
                 .filter(account -> account.getRole() == Role.PATIENT)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
+        audit.record(doctorId, patientId, "PATIENT_PROFILE_READ", null);
         return new PatientAccount(patient.getId(), patient.getEmail(), patient.getDisplayName(), patient.getAge(),
                 storage.decryptText(patient.getMobileNumberEncrypted()),
                 storage.decryptText(patient.getNationalIdEncrypted()),

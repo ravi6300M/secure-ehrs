@@ -28,6 +28,10 @@ public class MedicalRecord {
     @Column(nullable = false, length = 120)
     private String title;
 
+    @Column(name = "record_type", nullable = false, length = 32)
+    @org.hibernate.annotations.ColumnDefault("'GENERAL'")
+    private String recordType = "GENERAL";
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
@@ -68,6 +72,7 @@ public class MedicalRecord {
     public UserAccount getCreatedBy() { return createdBy; }
     public String getContentHash() { return contentHash; }
     public String getTitle() { return title; }
+    public String getRecordType() { return recordType; }
     public Instant getCreatedAt() { return createdAt; }
     public String getStorageKey() { return storageKey; }
     public String getDisease() { return disease; }
@@ -78,6 +83,7 @@ public class MedicalRecord {
     public String getBillNumber() { return billNumber; }
     public BigDecimal getBillAmount() { return billAmount; }
     public void setTitle(String title) { this.title = title; }
+    public void setRecordType(String recordType) { this.recordType = recordType; }
     public void setDisease(String disease) { this.disease = disease; }
     public void setTreatmentPlan(String treatmentPlan) { this.treatmentPlan = treatmentPlan; }
     public void setMedicineUsedEncrypted(String medicineUsedEncrypted) {

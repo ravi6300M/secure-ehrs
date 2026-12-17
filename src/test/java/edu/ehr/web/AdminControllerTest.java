@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.hamcrest.Matchers.nullValue;
+import jakarta.servlet.http.Cookie;
 
 import edu.ehr.repo.UserAccountRepository;
 import edu.ehr.repo.MedicalRecordRepository;
@@ -70,6 +71,8 @@ class AdminControllerTest {
     @Test
     void administratorCanCreateAndVerifyAccountsButCannotGrantAdminRole() throws Exception {
         mvc.perform(post("/api/auth/register")
+                        .cookie(new Cookie("XSRF-TOKEN", "test-csrf"))
+                        .header("X-XSRF-TOKEN", "test-csrf")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"email":"self-registered-doctor@example.test",
@@ -77,8 +80,10 @@ class AdminControllerTest {
                                  "role":"DOCTOR"}
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.accessToken").value(nullValue()));
+                .andExpect(jsonPath("$.accessToken").doesNotExist());
         mvc.perform(post("/api/auth/login")
+                        .cookie(new Cookie("XSRF-TOKEN", "test-csrf"))
+                        .header("X-XSRF-TOKEN", "test-csrf")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"email":"self-registered-doctor@example.test",
@@ -90,13 +95,16 @@ class AdminControllerTest {
         selfRegisteredDoctor.setVerified(true);
         users.save(selfRegisteredDoctor);
         mvc.perform(post("/api/auth/login")
+                        .cookie(new Cookie("XSRF-TOKEN", "test-csrf"))
+                        .header("X-XSRF-TOKEN", "test-csrf")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"email":"self-registered-doctor@example.test",
                                  "password":"SelfRegistered!Doctor123"}
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.accessToken").isNotEmpty());
+                .andExpect(jsonPath("$.accessToken").doesNotExist())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().string("Set-Cookie", org.hamcrest.Matchers.containsString("HttpOnly")));
 
         mvc.perform(post("/api/admin/users")
                         .header("Authorization", "Bearer " + adminToken)
@@ -165,12 +173,14 @@ class AdminControllerTest {
                 .andExpect(jsonPath("$.userId").value(patientId))
                 .andExpect(jsonPath("$.age").value(35));
         mvc.perform(post("/api/auth/login")
+                        .cookie(new Cookie("XSRF-TOKEN", "test-csrf"))
+                        .header("X-XSRF-TOKEN", "test-csrf")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"email":"managed-patient@example.test","password":"PatientPassword!123"}
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.accessToken").isNotEmpty());
+                .andExpect(jsonPath("$.accessToken").doesNotExist());
         String patientToken = jwt.issue(users.findById(patientId).orElseThrow());
         mvc.perform(get("/api/admin/users").header("Authorization", "Bearer " + patientToken))
                 .andExpect(status().isForbidden());
@@ -344,6 +354,37 @@ class AdminControllerTest {
         mvc.perform(get("/api/patients/{patientId}/records", patientId)
                         .header("Authorization", "Bearer " + jwt.issue(ungrantedDoctor)))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void browserAuthenticationUsesHttpOnlyCookieAndCookieWritesRequireCsrf() throws Exception {
+        var login = mvc.perform(post("/api/auth/login")
+                        .cookie(new Cookie("XSRF-TOKEN", "test-csrf"))
+                        .header("X-XSRF-TOKEN", "test-csrf")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"admin-workflow@example.test\",\"password\":\"AdminWorkflow!Password123\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").doesNotExist())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("Set-Cookie", org.hamcrest.Matchers.allOf(
+                                org.hamcrest.Matchers.containsString("HttpOnly"),
+                                org.hamcrest.Matchers.containsString("SameSite=Strict"))))
+                .andReturn();
+        String cookieValue = login.getResponse().getHeader("Set-Cookie").split(";", 2)[0].split("=", 2)[1];
+        Cookie authCookie = new Cookie("EHR_AUTH", cookieValue);
+        mvc.perform(get("/api/auth/profile").cookie(authCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("ADMIN"));
+        mvc.perform(post("/api/admin/users").cookie(authCookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/admin/users").cookie(authCookie)
+                        .cookie(new Cookie("XSRF-TOKEN", "test-csrf"))
+                        .header("X-XSRF-TOKEN", "test-csrf")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

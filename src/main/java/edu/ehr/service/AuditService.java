@@ -24,6 +24,13 @@ public class AuditService {
         logs.save(new AccessLog(actor, patient, action, "SUCCESS", eventHash));
     }
 
+    @Transactional
+    public void recordRequest(Long actorId, Long patientId, String action, String outcome) {
+        var actor = actorId == null ? null : users.findById(actorId).orElse(null);
+        var patient = patientId == null ? null : users.findById(patientId).orElse(null);
+        logs.save(new AccessLog(actor, patient, action, outcome, null));
+    }
+
     @Transactional(readOnly = true)
     public List<AccessLog> patientHistory(Long patientId) {
         return logs.findTop100ByPatientIdOrderByCreatedAtDesc(patientId);

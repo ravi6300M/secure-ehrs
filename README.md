@@ -5,13 +5,14 @@ This repository is a runnable **academic demonstrator**, not a clinical system o
 ## What is implemented
 
 - Spring Boot REST API and a role-aware browser workspace at `http://localhost:8080/`.
-- Doctor self-registration and doctor-created patient profiles (including age). Doctors must receive administrator approval before signing in. Administrators can create doctors, manage accounts and patient records, and review doctor-submitted record deletion requests. Patients can sign in as soon as a doctor creates their account. The initial administrator is provisioned using environment variables.
-- Short-lived signed JWTs; BCrypt password hashes; role and patient/doctor ownership checks.
+- Doctor self-registration and doctor-created patient profiles (including age). Self-registered doctors require administrator approval before sign-in. Doctors created directly by an administrator are verified during provisioning. Administrators can manage accounts and patient records and review doctor-submitted record deletion requests. Patients can sign in as soon as a doctor creates their account. The initial administrator is provisioned using environment variables.
+- Short-lived signed JWTs held in HttpOnly cookies for browser use; CSRF protection; BCrypt password hashes; role and patient/doctor ownership checks.
 - Patients can view their own profile and medical record summaries, including diagnosis, medicine, treatment duration, and billing, and request treatment or medicine support from a verified doctor. They can view and revoke doctor-access grants. Patient-facing record responses omit treatment plans, clinical notes, identifiers beyond their account ID, and ledger commitments.
 - Verified doctors receive direct seven-day access to patients whose accounts they create. Administrators can grant verified doctors access to other patients for up to seven days. Doctors identify patients by account ID; the server checks an active creator or administrator grant on every operation. No bearer access token is shared. Doctors cannot delete records directly.
 - Patient national IDs, mobile numbers, profile-change request data, record text, and PDF/JPEG/PNG test papers are encrypted at rest using AES-256-GCM. Each file is limited to 3 MB; only administrators and doctors with an active patient grant can upload or delete documents, while patients can download documents from their own records.
 - Record metadata includes diagnosis, medicine used, encounter type, treatment duration, and billing. Insurance fields are not collected.
 - Administrator account and record editors use structured forms. Administrators review doctor deletion requests and patient/doctor password or doctor-profile changes before they take effect.
+- Metadata-only API audit events record request actions and outcomes alongside workflow-specific record, grant, account, and care-request events. This database audit trail is not independently immutable and needs external retention, alerting, and integrity controls before production.
 - Medical content is AES-256-GCM encrypted to local files. The database and ledger retain metadata and a SHA-256 content commitment, not plaintext medical data. Record reads verify the content hash after decryption.
 - A persistent, append-only-style hash chain records record-creation commitments; `/api/chain` validates its links and hashes. The administrator ledger view shows each transaction commitment, selected validator, previous-block hash, and block hash; clinical content remains off-chain.
 - A small stake-weighted deterministic validator-selection experiment with configurable local validator weights.
@@ -30,7 +31,9 @@ Spring Boot API -> Security filter (BCrypt, JWT, role/ownership guards)
         +--> PPoS experiment -> SHA-256 hash-linked blocks (hashes/metadata only)
 ```
 
-In the deployed system, object storage should replace local files and use a managed KMS/HSM. MySQL and storage must be private, backed up, access-controlled, and encrypted at rest. The browser demo retains its JWT in `localStorage`; replace this with a same-site, HttpOnly cookie/session-based design before real deployment.
+The browser now receives its JWT only in a `SameSite=Strict`, `HttpOnly` cookie; state-changing cookie-authenticated requests require a CSRF token. Configure TLS termination so secure cookies are used in deployment. JWT bearer headers remain available for API clients. Storage encryption supports key IDs and a configured key ring so old keys can remain available during rotation; protect these values with a managed KMS/HSM or secret manager in deployment. Keep MySQL and storage private, backed up, access-controlled, and encrypted at rest.
+
+For key rotation, set `EHR_STORAGE_KEYS` to comma-separated `key-id:base64-key` entries and `EHR_STORAGE_ACTIVE_KEY_ID` to the ID used for new writes. Retain old entries until every record and profile value encrypted under them has been migrated and verified. This application does not connect to a KMS/HSM or rotate keys automatically. Existing legacy values without key IDs require their original `EHR_STORAGE_KEY` to remain configured while they are read.
 
 ## PPoS proposal and limitations
 
@@ -46,6 +49,18 @@ Prerequisites: JDK 21+, Maven 3.9+, and optionally MySQL 8.0+. The project compi
 java -version
 mvn -version
 ```
+
+### Clone and start on another computer
+
+After this repository has been pushed to GitHub, clone it on the new computer and run the included PowerShell helper from the project root:
+
+```powershell
+git clone https://github.com/<owner>/<repository>.git
+Set-Location <repository>
+powershell -ExecutionPolicy Bypass -File .\scripts\Start-Dev.ps1
+```
+
+Replace `<owner>/<repository>` with the GitHub repository path. The script checks for Java and Maven, creates per-Windows-user local JWT and storage secrets if needed, asks for the first administrator password, and starts the default H2 development profile. The secrets are stored in the Windows user environment and are never written to Git. On an existing local database, bootstrap does not reset the administrator password; sign in with the password originally used for that database. Stop the server with Ctrl+C. The full printable guide is [docs/Secure_EHR_Installation_Integration_Run_Guide.pdf](docs/Secure_EHR_Installation_Integration_Run_Guide.pdf).
 
 For VS Code debugging, install the Extension Pack for Java (including Debugger for Java), open **Run and Debug**, and select **Launch Secure EHR**. The workspace launch configuration starts `edu.ehr.SecureEhrApplication`.
 
@@ -70,18 +85,20 @@ $env:EHR_BOOTSTRAP_ADMIN_PASSWORD = (New-Object System.Net.NetworkCredential("",
 mvn spring-boot:run
 ```
 
-Keep both secrets stable between restarts if you need to read existing records or validate existing JWTs. Protect them like passwords. Do not use the development defaults in deployment.
+Keep the JWT secret stable while tokens are valid. Keep each storage key until all data encrypted with it has been migrated. Protect these secrets like passwords and do not use development values in deployment.
 
-To provision the initial administrator, set `EHR_BOOTSTRAP_ADMIN_EMAIL` and `EHR_BOOTSTRAP_ADMIN_PASSWORD` (at least 16 characters) before starting. The bootstrap process creates this user once; it does not reset an existing admin password. Sign in through the browser UI with these credentials to open the Administrator space. Administrators can create and verify doctor accounts, manage accounts and patient records, and review record deletion requests. Verified doctors create patient profiles; patients and doctors cannot access the administrator-only ledger.
+To provision the initial administrator, set `EHR_BOOTSTRAP_ADMIN_EMAIL` and `EHR_BOOTSTRAP_ADMIN_PASSWORD` (at least 16 characters) before starting. The bootstrap process creates this user once; it does not reset an existing admin password. Sign in through the browser UI with these credentials to open the Administrator space. Doctors created directly by an administrator are marked verified; self-registered doctors require administrator approval. Administrators can manage accounts and patient records and review record deletion requests. Verified doctors create patient profiles; patients and doctors cannot access the administrator-only ledger.
 
 ### Use MySQL
 
-stop1. Install MySQL 8 and create a dedicated database account with privileges only on `secure_ehr`.
+1. Install MySQL 8 and create a dedicated database account with privileges only on `secure_ehr`.
 2. Run `src/main/resources/schema-mysql.sql` in MySQL Workbench or:
 
    ```powershell
    mysql -u root -p < src\main\resources\schema-mysql.sql
    ```
+
+   For a database initialized by an earlier version, run `V2__medical_record_type.sql`, `V3__doctor_specialty_and_op_registration.sql`, `V4__op_booking_without_patient_accounts.sql`, and `V5__op_booking_time_and_treatment_type.sql` in order from `src/main/resources/db/migration/` once before starting the updated application. New databases already include these fields and tables in the schema script.
 
 3. Configure credentials and TLS, then start with the MySQL profile:
 
@@ -99,52 +116,15 @@ stop1. Install MySQL 8 and create a dedicated database account with privileges o
    mvn spring-boot:run
    ```
 
-The JPA `update` setting is for this demonstrator only. Use reviewed versioned migrations for deployed environments. The SQL schema also documents provider, validator stake, and audit-log tables for later phases; only the users, records, grants, and block tables are currently used by the runnable slice.
+The JPA `update` setting is for this demonstrator only. Use reviewed versioned migrations for deployed environments. The SQL schema also documents provider, validator stake, and audit-log tables for later phases; the runnable slice uses users, records, attachments, grants, care requests, OP registrations, access logs, and ledger blocks.
 
-## Test with PowerShell
+The OP registration flow creates a booking request without creating a patient account or granting access to medical records. Email is optional; patient name, phone, and visit reason are encrypted in the database. The booking form collects treatment type, symptoms, preferred date, and time, then routes to a verified doctor in the selected specialty. This is administrative routing only, not a diagnosis or medical triage. Patients can download an OP confirmation slip with the generated ID. Doctors can confirm or decline bookings; administrators can review request details, doctor decisions, and SMS delivery status in the separate OP registrations section. The phone input defaults to India (+91) and supports the listed country codes. To send the generated OP number by SMS, configure `EHR_SMS_TWILIO_ACCOUNT_SID`, `EHR_SMS_TWILIO_AUTH_TOKEN`, and `EHR_SMS_TWILIO_FROM_NUMBER`. Without provider credentials the ID is displayed and downloadable, and the UI reports that no SMS was sent.
 
-Run tests:
+## Test the browser workflows
 
-```powershell
-mvn test
-```
+Run the automated checks with `mvn test`, start the application as described above, and open `http://localhost:8080/`. Register a doctor, sign in as the bootstrap administrator to verify the doctor, then sign in as that doctor to create a synthetic patient profile and record. The browser obtains a CSRF token and uses the HttpOnly authentication cookie automatically. The login response intentionally does not return a bearer token to browser JavaScript.
 
-Register a doctor (password must be at least 12 characters), approve the account as the bootstrap administrator, and have the verified doctor create the patient profile:
-
-```powershell
-$doctorBody = @{ email = "doctor.demo@example.test"; password = "DemoDoctor!234"; displayName = "Demo Doctor"; role = "DOCTOR" } | ConvertTo-Json
-$doctor = Invoke-RestMethod -Method Post http://localhost:8080/api/auth/register `
-  -ContentType "application/json" -Body $doctorBody
-$admin = Invoke-RestMethod -Method Post http://localhost:8080/api/auth/login `
-  -ContentType "application/json" -Body (@{ email = $env:EHR_BOOTSTRAP_ADMIN_EMAIL; password = $env:EHR_BOOTSTRAP_ADMIN_PASSWORD } | ConvertTo-Json)
-$adminHeaders = @{ Authorization = "Bearer $($admin.accessToken)" }
-Invoke-RestMethod -Method Post "http://localhost:8080/api/admin/doctors/$($doctor.userId)/verify" -Headers $adminHeaders
-$doctor = Invoke-RestMethod -Method Post http://localhost:8080/api/auth/login -ContentType "application/json" -Body $doctorBody
-$doctorHeaders = @{ Authorization = "Bearer $($doctor.accessToken)" }
-$patient = Invoke-RestMethod -Method Post http://localhost:8080/api/doctor/patients `
-  -Headers $doctorHeaders -ContentType "application/json" `
-  -Body '{"email":"patient.demo@example.test","password":"PatientDemo!234","displayName":"Demo Patient","age":35}'
-```
-
-Doctor registration does not issue a sign-in token until an administrator approves the account. Replace the example account values with fresh values for local testing.
-
-The doctor who creates a patient account receives automatic access to that patient's records for seven days. To authorize a different doctor, an administrator opens **Administration → Patient Records**, enters or selects the patient's account ID, loads their records, then enters the verified doctor's registered email and grant duration (1-168 hours). Grants are scoped to that patient and doctor; they expire automatically and can be revoked by the patient or administrator. Legacy patient-issued grants without recorded grant provenance are not accepted; an administrator must reauthorize those doctors.
-
-After authorization, the doctor signs in and opens **Doctor → Patient records**, enters the same patient account ID, and selects **Load authorized records**. The API checks the active grant on each protected operation; a patient ID by itself does not confer access. If access has expired or been revoked, an administrator must issue a new grant. No bearer access token is shared:
-
-```powershell
-# The creating doctor has an automatic seven-day grant.
-# For a different doctor, an administrator signs in and grants access:
-$grant = Invoke-RestMethod -Method Post "http://localhost:8080/api/admin/patients/$($patient.userId)/grants" `
-  -Headers $adminHeaders -ContentType "application/json" `
-  -Body '{"doctorEmail":"doctor.demo@example.test","durationHours":168}'
-Invoke-RestMethod -Method Post "http://localhost:8080/api/patients/$($patient.userId)/records" `
-  -Headers $doctorHeaders -ContentType "application/json" `
-  -Body '{"title":"Consultation","content":"Record details","disease":"Example condition","treatmentPlan":"Follow-up"}'
-```
-
-Only administrators can inspect the ledger. Patients see their own profile, diagnosis, medicine, treatment duration, costs, and downloadable documents. A patient ID alone is not authorization: doctors need their verified account and an active creator- or administrator-issued server-side grant.
-
+The doctor who creates a patient account receives access for seven days. Administrators can authorize another verified doctor for up to seven days; patients can review and revoke grants. A patient account ID alone never authorizes a doctor. Use only fictional examples throughout this demonstrator.
 ## Project structure
 
 ```text
@@ -211,12 +191,12 @@ src/test/java/                    Focused encryption and PPoS tests
 8. A custom SHA-256 linked ledger persists record commitments.
 9. A deterministic stake-weighted PPoS selection experiment is implemented and explicitly not a privacy protocol.
 10. Record creation writes a content commitment into the ledger.
-11. BCrypt, HMAC-signed JWT, AES-GCM, access-control checks, and focused unit tests are included; add threat modeling, dependency scanning, penetration testing, key rotation, backups, and access/audit event completeness before deployment.
+11. BCrypt, HMAC-signed JWT, AES-GCM, key-ID rotation support, cookie authentication, CSRF checks, API audit events, and focused security tests are included; add managed KMS/HSM integration, threat modeling, dependency scanning, penetration testing, backups, and independently protected audit retention before any production evaluation.
 12. Run via Maven and the browser UI; use synthetic data only.
 
 ## Important safety and deployment notes
 
 - Never put actual record contents or direct identifiers on a public blockchain. Even hashes can leak information when inputs have low entropy; this demo includes a database record ID in an event commitment and is suitable only for synthetic examples.
-- Configure strong independent secrets, TLS, secure secret storage, least-privilege DB accounts, rate limits, lockouts, CSRF-appropriate browser authentication, security headers, audit retention, and monitoring before any real use.
+- Use TLS, managed secret storage, a least-privilege DB account, rate limits and lockouts, a managed KMS/HSM, tested backups, dependency and penetration testing, audit retention, and monitoring before any real use. MySQL now requires explicit credentials and validates the schema instead of updating it automatically.
 - Patient authorization is server-side, time-limited, and revocable. A patient ID alone never grants clinical access.
-- This is not medical advice software, not a certified EHR, and not suitable for real patient data.
+- Cookie authentication, key rotation support, request audits, and focused tests do not make this a certified or production-ready EHR. This remains an academic demonstrator and is not suitable for actual patient data.

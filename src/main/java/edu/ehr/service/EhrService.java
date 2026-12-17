@@ -49,6 +49,15 @@ public class EhrService {
                              String disease, String treatmentPlan, String medicineUsed,
                              String encounterType, Integer treatmentDays, String billNumber,
                              BigDecimal billAmount) {
+        return add(patientId, authorId, title, content, disease, treatmentPlan, medicineUsed,
+                encounterType, treatmentDays, billNumber, billAmount, "GENERAL");
+    }
+
+    @Transactional
+    public MedicalRecord add(Long patientId, Long authorId, String title, String content,
+                             String disease, String treatmentPlan, String medicineUsed,
+                             String encounterType, Integer treatmentDays, String billNumber,
+                             BigDecimal billAmount, String recordType) {
         UserAccount patient = users.findById(patientId)
                 .filter(u -> u.getRole() == Role.PATIENT)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
@@ -66,7 +75,7 @@ public class EhrService {
         record.setDisease(disease == null ? null : disease.trim());
         record.setTreatmentPlan(treatmentPlan == null ? null : treatmentPlan.trim());
         record.setMedicineUsedEncrypted(storage.encryptText(trimToNull(medicineUsed)));
-        applyDetails(record, encounterType, treatmentDays, billNumber, billAmount);
+        applyDetails(record, encounterType, treatmentDays, billNumber, billAmount, recordType);
         storage.store(storageId, payload);
         record = records.save(record);
         ledger.append(Hashing.sha256("RECORD_CREATED|" + record.getId() + "|" + hash));
@@ -109,6 +118,15 @@ public class EhrService {
                                 String disease, String treatmentPlan, String medicineUsed,
                                 String encounterType, Integer treatmentDays, String billNumber,
                                 BigDecimal billAmount) {
+        return update(recordId, patientId, title, content, disease, treatmentPlan, medicineUsed,
+                encounterType, treatmentDays, billNumber, billAmount, null);
+    }
+
+    @Transactional
+    public MedicalRecord update(Long recordId, Long patientId, String title, String content,
+                                String disease, String treatmentPlan, String medicineUsed,
+                                String encounterType, Integer treatmentDays, String billNumber,
+                                BigDecimal billAmount, String recordType) {
         MedicalRecord record = find(recordId, patientId);
         String normalizedTitle = title == null ? "" : title.trim();
         if (normalizedTitle.isEmpty() || normalizedTitle.length() > 120 || content == null
@@ -119,7 +137,8 @@ public class EhrService {
         record.setDisease(disease == null ? null : disease.trim());
         record.setTreatmentPlan(treatmentPlan == null ? null : treatmentPlan.trim());
         record.setMedicineUsedEncrypted(storage.encryptText(trimToNull(medicineUsed)));
-        applyDetails(record, encounterType, treatmentDays, billNumber, billAmount);
+        applyDetails(record, encounterType, treatmentDays, billNumber, billAmount,
+                recordType == null ? record.getRecordType() : recordType);
         record.setTitle(normalizedTitle);
         record.setContentHash(Hashing.sha256(content));
         storage.store(record.getStorageKey(), content.getBytes(StandardCharsets.UTF_8));
@@ -138,11 +157,17 @@ public class EhrService {
     }
 
     private void applyDetails(MedicalRecord record, String encounterType, Integer treatmentDays,
-                              String billNumber, BigDecimal billAmount) {
+                              String billNumber, BigDecimal billAmount, String recordType) {
         String type = encounterType == null || encounterType.isBlank()
                 ? "OP" : encounterType.trim().toUpperCase(java.util.Locale.ROOT);
         if (!type.equals("OP") && !type.equals("IP")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Encounter type must be OP or IP");
+        }
+        String category = recordType == null || recordType.isBlank()
+                ? "GENERAL" : recordType.trim().toUpperCase(java.util.Locale.ROOT);
+        if (!java.util.Set.of("GENERAL", "VISIT_NOTE", "DIAGNOSIS", "PRESCRIPTION",
+                "LAB_RESULT", "IMAGING", "DISCHARGE_SUMMARY", "OTHER").contains(category)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported medical record type");
         }
         if (treatmentDays != null && (treatmentDays < 0 || treatmentDays > 3650)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
@@ -153,6 +178,7 @@ public class EhrService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Bill amount must be non-negative with 2 decimals max");
         }
         record.setEncounterType(type);
+        record.setRecordType(category);
         record.setTreatmentDays(treatmentDays);
         record.setBillNumber(trimToNull(billNumber));
         record.setBillAmount(billAmount);

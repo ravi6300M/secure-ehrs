@@ -228,6 +228,55 @@ button:hover { background: linear-gradient(135deg, #217abe, #124f8e); }
   .auth-layout, .dashboard-grid { grid-template-columns: 1fr; gap: 0; }
   .card { padding: 20px; }
 }
+
+/* Clinic-style landing page and role-specific patient/doctor workspace polish. */
+.home-dashboard .hero {
+  min-height: 370px;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 90% 4%, rgb(82 168 223 / 22%), transparent 19rem),
+    linear-gradient(115deg, #e5f2ff 0%, #f4f9ff 56%, #dcecff 100%);
+}
+.home-dashboard .hero h1 { max-width: 650px; font-size: clamp(2.6rem, 5.6vw, 4.5rem); }
+.home-dashboard .hero-aside { border-color: #d1e2f3; }
+.home-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.home-features article { display: flex; align-items: flex-start; gap: 13px; padding: 20px; border: 1px solid #d8e5f2; border-radius: 16px; background: #fff; box-shadow: 0 9px 24px rgb(21 61 103 / 5%); }
+.home-features article > span { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 10px; color: #1768ac; background: #e8f3fd; font-size: .72rem; font-weight: 850; }
+.home-features strong { color: #153d67; }
+.home-features p { margin: 5px 0 0; color: #607688; font-size: .84rem; line-height: 1.5; }
+
+#patientSpace .section-heading, #doctorSpace .section-heading { padding: 8px 2px; }
+#patientSpace .card, #doctorSpace .card { border-radius: 18px; }
+.demo-data-notice { margin: 0 0 14px; padding: 13px 16px; border: 1px solid #e8d39c; border-radius: 12px; color: #654c16; background: #fff8e7; font-size: .87rem; line-height: 1.5; }
+.demo-data-notice strong { color: #533a08; }
+#patientSpace .card { border-color: #d6e8f4; box-shadow: 0 11px 30px rgb(28 92 137 / 7%); }
+#patientSpace .card:nth-child(3n + 1) { background: linear-gradient(150deg, #fff, #f5faff); }
+#doctorSpace .card { border-color: #d3e6e4; box-shadow: 0 11px 30px rgb(20 92 91 / 7%); }
+#doctorSpace .card:nth-of-type(odd) { background: linear-gradient(150deg, #fff, #f4fbfa); }
+#patientSpace .eyebrow { color: #267bb8; }
+#doctorSpace .eyebrow { color: #25877c; }
+#patientSpace button { background: linear-gradient(135deg, #348fce, #2368a8); }
+#patientSpace button:hover { background: linear-gradient(135deg, #287ebc, #1b568f); }
+#patientSpace .button-secondary, #patientSpace .button-quiet { color: #1d5a8d; background: #edf6fd; box-shadow: none; }
+#doctorSpace button { background: linear-gradient(135deg, #278f87, #20736f); }
+#doctorSpace button:hover { background: linear-gradient(135deg, #217f78, #195f5c); }
+#doctorSpace .button-secondary, #doctorSpace .button-quiet { color: #1b625e; background: #eaf6f3; box-shadow: none; }
+#patientSpace input:focus, #patientSpace textarea:focus, #patientSpace select:focus { border-color: #3689c5; box-shadow: 0 0 0 4px rgb(54 137 197 / 12%); }
+#doctorSpace input:focus, #doctorSpace textarea:focus, #doctorSpace select:focus { border-color: #278f87; box-shadow: 0 0 0 4px rgb(39 143 135 / 12%); }
+.patient-help-form { margin-top: 14px; }
+.patient-help-input { display: flex; align-items: stretch; gap: 10px; }
+.patient-help-input input { min-width: 0; }
+.patient-help-input button { flex: 0 0 auto; margin: 0; }
+.patient-help-answer { margin-top: 14px; padding: 14px 16px; border: 1px solid #c9dfef; border-radius: 12px; color: #244e70; background: #edf6fd; font-size: .9rem; line-height: 1.6; }
+
+@media (max-width: 760px) {
+  .home-features { grid-template-columns: 1fr; }
+  .home-dashboard .hero { min-height: 0; }
+}
+@media (max-width: 520px) {
+  .patient-help-input { flex-direction: column; }
+  .patient-help-input button { width: 100%; }
+}
 @media (max-width: 520px) {
   .workspace-heading { align-items: flex-start; padding: 18px; }
   .workspace-heading h2 { font-size: 1.4rem; }
@@ -378,3 +427,341 @@ button:hover { background: linear-gradient(135deg, #217abe, #124f8e); }
   .portal-card > p:not(.eyebrow) { min-height: 0; }
   .admin-entry { align-items: stretch; flex-direction: column; }
 }
+
+/* Dark violet landing page inspired by the supplied clinic home-page reference. */
+body.home-view { color: #f2edff; background: radial-gradient(ellipse at 80% 10%, rgb(100 42 194 / 22%), transparent 34rem), radial-gradient(ellipse at 4% 58%, rgb(74 34 132 / 24%), transparent 34rem), #090711; }
+body.home-view .site-header { border-bottom-color: rgb(199 163 255 / 12%); background: rgb(9 7 17 / 92%); box-shadow: none; }
+body.home-view .brand-mark { border-color: rgb(211 179 255 / 35%); color: #fff; background: linear-gradient(145deg, #b165ff, #7438d0); }
+body.home-view .brand small { color: #b9accd; }
+body.home-view .header-nav .button-quiet { border-color: rgb(224 205 255 / 20%); color: #ece2ff; background: transparent; }
+body.home-view .header-nav button:not(.button-quiet) { color: #fff; background: linear-gradient(135deg, #9f51ef, #6633c5); }
+body.home-view .shell { max-width: 1240px; padding-top: 46px; }
+body.home-view .home-dashboard .hero { position: relative; min-height: 410px; overflow: hidden; border: 1px solid rgb(194 153 255 / 15%); border-radius: 24px; background: radial-gradient(ellipse at 82% 50%, rgb(119 61 206 / 26%), transparent 32%), linear-gradient(120deg, #100d1b, #100b1b 58%, #1d1033); box-shadow: 0 26px 80px rgb(0 0 0 / 34%); }
+body.home-view .hero-content { position: relative; z-index: 1; }
+body.home-view .eyebrow { color: #bd83ff; }
+body.home-view h1 { max-width: 720px; color: #fbf9ff; }
+body.home-view h1 span { color: #b87cff; background: linear-gradient(90deg, #d2a6ff, #9250f2); background-clip: text; -webkit-text-fill-color: transparent; }
+body.home-view .hero-copy { max-width: 630px; color: #bcb2cb; }
+body.home-view .home-actions button { border: 1px solid rgb(216 182 255 / 20%); color: #fff; background: linear-gradient(135deg, #9f51ef, #6633c5); box-shadow: 0 12px 30px rgb(115 52 194 / 24%); }
+body.home-view .home-actions .button-secondary { border-color: rgb(216 182 255 / 32%); color: #e9d9ff; background: rgb(255 255 255 / 4%); box-shadow: none; }
+body.home-view .hero-aside, body.home-view .home-features article, body.home-view .portal-card, body.home-view .admin-entry { border-color: rgb(202 166 255 / 16%); color: #f2edff; background: linear-gradient(145deg, rgb(30 21 47 / 96%), rgb(19 14 31 / 96%)); box-shadow: 0 16px 42px rgb(0 0 0 / 22%); }
+body.home-view .hero-aside strong, body.home-view .home-features strong, body.home-view .portal-card h3, body.home-view .care-flow strong { color: #f5efff; }
+body.home-view .hero-aside p:last-child, body.home-view .home-features p, body.home-view .portal-card > p:not(.eyebrow), body.home-view .care-flow p, body.home-view .portal-heading .muted, body.home-view .portal-note, body.home-view .admin-entry .muted { color: #b5a9c7; }
+body.home-view .care-flow li > span, body.home-view .home-features article > span, body.home-view .portal-icon { color: #f9f3ff; background: linear-gradient(145deg, #a55af0, #6735bc); }
+body.home-view .doctor-icon { background: linear-gradient(145deg, #7952d9, #442c8b); }
+body.home-view .portal-heading h2 { color: #f5efff; }
+body.home-view .portal-login, body.home-view .admin-entry button { border-color: rgb(203 164 255 / 24%); color: #fff; background: linear-gradient(135deg, #9250e2, #6033b5); }
+body.home-view .admin-entry .admin-signin-button { width: auto; min-height: 38px; padding: 7px 13px; font-size: .82rem; }
+.contact-validation-note { margin: 7px 0 2px; color: #788b96; font-size: .77rem; line-height: 1.45; }
+
+/* Compact navigation and live summaries for patient and doctor workspaces. */
+#patientSpace:not([hidden]), #doctorSpace:not([hidden]) { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0 20px; align-items: start; }
+#patientSpace > .demo-data-notice, #doctorSpace > .demo-data-notice { grid-column: 1 / -1; }
+.workspace-sidebar { position: sticky; top: 18px; display: flex; min-width: 0; min-height: 410px; flex-direction: column; gap: 6px; padding: 18px 12px; border: 1px solid #202b42; border-radius: 18px; color: #e8edfa; background: linear-gradient(170deg, #172239, #111827); box-shadow: 0 15px 34px rgb(17 34 57 / 12%); }
+.sidebar-label { margin: 4px 10px 10px; color: #9eacc7; font-size: .68rem; font-weight: 850; letter-spacing: .12em; }
+.workspace-sidebar > a { display: block; padding: 11px 12px; border-radius: 10px; color: #d7dfef; font-size: .86rem; text-decoration: none; }
+.workspace-sidebar > a:hover, .workspace-sidebar > a:focus-visible { color: #fff; background: rgb(255 255 255 / 10%); outline: none; }
+.sidebar-account { display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 12px 8px 2px; border-top: 1px solid rgb(255 255 255 / 12%); }
+.sidebar-account strong, .sidebar-account small { display: block; }
+.sidebar-account strong { color: #f4f6fb; font-size: .8rem; }
+.sidebar-account small { margin-top: 3px; color: #aebbd1; font-size: .75rem; }
+.sidebar-avatar { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 50%; color: #fff; background: linear-gradient(145deg, #438dcc, #295c9b); font-weight: 850; }
+.doctor-avatar { background: linear-gradient(145deg, #3aa394, #236f71); }
+.role-main { min-width: 0; }
+.dashboard-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; }
+.metric-card { display: flex; min-width: 0; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid #e4e8f0; border-radius: 14px; background: #fff; box-shadow: 0 7px 20px rgb(35 52 80 / 5%); }
+.metric-card > span { color: #738098; font-size: .66rem; font-weight: 850; letter-spacing: .08em; }
+.metric-card > strong { overflow-wrap: anywhere; color: #18243a; font-size: 1.4rem; letter-spacing: -.03em; }
+.metric-card > small { color: #78869a; font-size: .73rem; line-height: 1.35; }
+.metric-card-accent { border-color: #e0d7f7; background: linear-gradient(145deg, #fff, #f6f1ff); }
+#patientSpace .section-heading, #doctorSpace .section-heading { grid-column: 1 / -1; }
+#patientSpace .patient-help-card { border-color: #dcd2f4; background: linear-gradient(145deg, #fff, #f8f5ff); }
+#patientSpace .patient-help-answer { border-color: #ded4f5; color: #463471; background: #f5f0ff; }
+#doctorSpace .workspace-sidebar { border-color: #193944; background: linear-gradient(170deg, #17333b, #14252f); }
+#doctorSpace .metric-card-accent { border-color: #cce9e1; background: linear-gradient(145deg, #fff, #effaf7); }
+@media (max-width: 900px) {
+  #patientSpace:not([hidden]), #doctorSpace:not([hidden]) { grid-template-columns: 1fr; }
+  .workspace-sidebar { position: static; min-height: 0; margin-bottom: 16px; }
+  .workspace-sidebar > a { padding: 9px 10px; }
+  .sidebar-account { margin-top: 8px; }
+  .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  body.home-view .shell { padding: 22px 14px 36px; }
+  body.home-view .home-dashboard .hero { padding: 24px 20px; }
+  body.home-view .home-actions { align-items: stretch; flex-direction: column; }
+  body.home-view .home-actions button { width: 100%; }
+  body.home-view .admin-entry .admin-signin-button { align-self: flex-start; }
+  .dashboard-metrics { gap: 8px; }
+  .metric-card { padding: 13px; }
+  .metric-card > strong { font-size: 1.2rem; }
+}
+
+/* Sign-in and registration use the same violet palette as the landing page. */
+body.auth-view {
+  color: #f2edff;
+  background:
+    radial-gradient(ellipse at 76% 8%, rgb(104 48 181 / 24%), transparent 32rem),
+    radial-gradient(ellipse at 12% 84%, rgb(77 36 135 / 20%), transparent 30rem),
+    #090711;
+}
+body.auth-view .site-header { border-bottom-color: rgb(199 163 255 / 12%); background: rgb(9 7 17 / 92%); box-shadow: none; }
+body.auth-view .brand-mark { border-color: rgb(211 179 255 / 35%); color: #fff; background: linear-gradient(145deg, #b165ff, #7438d0); }
+body.auth-view .brand small { color: #b9accd; }
+body.auth-view .header-nav .button-quiet { border-color: rgb(224 205 255 / 20%); color: #ece2ff; background: transparent; }
+body.auth-view .header-nav button:not(.button-quiet) { color: #fff; background: linear-gradient(135deg, #9f51ef, #6633c5); }
+body.auth-view #authPanel { display: grid; grid-template-columns: minmax(0, 470px); justify-content: center; align-content: center; min-height: calc(100vh - 150px); }
+body.auth-view .auth-card { border-color: rgb(202 166 255 / 18%); color: #f2edff; background: linear-gradient(145deg, rgb(30 21 47 / 98%), rgb(17 12 28 / 98%)); box-shadow: 0 24px 70px rgb(0 0 0 / 32%); }
+body.auth-view .auth-card::before { background: linear-gradient(90deg, #d2a6ff, #813fe0); }
+body.auth-view .auth-card h2, body.auth-view .auth-card label { color: #f5efff; }
+body.auth-view .auth-card .muted, body.auth-view .auth-card .hint, body.auth-view .contact-validation-note { color: #b7a9ca; }
+body.auth-view .auth-card input, body.auth-view .auth-card select { border-color: rgb(217 195 248 / 22%); color: #f5efff; background: #151020; }
+body.auth-view .auth-card input:focus, body.auth-view .auth-card select:focus { border-color: #a66af1; background: #1a1427; box-shadow: 0 0 0 4px rgb(157 91 234 / 16%); }
+body.auth-view .auth-card form > button { color: #fff; background: linear-gradient(135deg, #9f51ef, #6633c5); box-shadow: 0 10px 24px rgb(115 52 194 / 22%); }
+body.auth-view .auth-card .button-secondary, body.auth-view .auth-card .password-toggle { border-color: rgb(216 182 255 / 26%); color: #f3eaff; background: rgb(255 255 255 / 7%); box-shadow: none; }
+
+/* Sidebar items behave as workspace tabs; the selected section is easy to spot. */
+.workspace-sidebar > button {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  color: #d7dfef;
+  background: transparent;
+  box-shadow: none;
+  font-size: .86rem;
+  font-weight: 650;
+  text-align: left;
+}
+.workspace-sidebar > button:hover,
+.workspace-sidebar > button:focus-visible,
+.workspace-sidebar > button.is-active { color: #fff; background: rgb(255 255 255 / 12%); box-shadow: inset 3px 0 #ad75f3; outline: none; }
+#doctorSpace .workspace-sidebar > button:hover,
+#doctorSpace .workspace-sidebar > button:focus-visible,
+#doctorSpace .workspace-sidebar > button.is-active { box-shadow: inset 3px 0 #55c7b1; }
+.role-main > #profilePanel { margin-bottom: 18px; }
+@media (max-width: 900px) {
+  body.auth-view #authPanel { min-height: 0; padding-top: 24px; }
+  .workspace-sidebar > button { width: auto; text-align: left; }
+}
+
+/* Shared violet clinic identity across all three signed-in workspaces. */
+body.workspace-view {
+  background:
+    radial-gradient(ellipse at 8% 4%, rgb(130 82 204 / 10%), transparent 25rem),
+    radial-gradient(ellipse at 94% 16%, rgb(183 139 238 / 12%), transparent 28rem),
+    #f4f1fa;
+}
+body.workspace-view .site-header { border-bottom-color: rgb(209 182 244 / 14%); background: linear-gradient(120deg, #161021, #211333 70%, #32204a); }
+body.workspace-view .brand-mark { border-color: rgb(229 204 255 / 35%); color: #fff; background: linear-gradient(145deg, #b165ff, #7438d0); }
+body.workspace-view .brand small { color: #c9bbd8; }
+body.workspace-view .workspace-heading { border-color: #e2d7f3; background: linear-gradient(110deg, #f7f2ff, #eee5fb); box-shadow: 0 14px 36px rgb(77 49 119 / 9%); }
+body.workspace-view .workspace-heading h2 { color: #28193d; }
+body.workspace-view .workspace-heading .eyebrow,
+body.workspace-view .role-space .eyebrow,
+body.workspace-view .ledger-section .eyebrow { color: #7542ae; }
+body.workspace-view .role-space .card,
+body.workspace-view #profilePanel,
+body.workspace-view .ledger-section .card { border-color: #e4dcef; box-shadow: 0 11px 30px rgb(59 38 91 / 7%); }
+body.workspace-view .role-space h2,
+body.workspace-view .role-space h3,
+body.workspace-view #profilePanel h3,
+body.workspace-view .ledger-section h2 { color: #2e2043; }
+body.workspace-view #patientSpace .role-main button,
+body.workspace-view #doctorSpace .role-main button,
+body.workspace-view #adminSpace button,
+body.workspace-view #profilePanel button,
+body.workspace-view .ledger-section button { background: linear-gradient(135deg, #9250df, #6035ad); box-shadow: 0 8px 16px rgb(93 51 150 / 14%); }
+body.workspace-view .role-space button.button-secondary,
+body.workspace-view #profilePanel button.button-secondary,
+body.workspace-view .ledger-section button.button-secondary { border-color: #ded0f0; color: #5b367f; background: #f4edfc; box-shadow: none; }
+body.workspace-view .role-space input:focus,
+body.workspace-view .role-space textarea:focus,
+body.workspace-view .role-space select:focus,
+body.workspace-view #profilePanel input:focus { border-color: #9250df; box-shadow: 0 0 0 4px rgb(146 80 223 / 13%); }
+#patientSpace .workspace-sidebar,
+#doctorSpace .workspace-sidebar { border-color: #2a1c3a; background: linear-gradient(170deg, #241632, #15111f); }
+#doctorSpace .workspace-sidebar > button:hover,
+#doctorSpace .workspace-sidebar > button:focus-visible,
+#doctorSpace .workspace-sidebar > button.is-active { box-shadow: inset 3px 0 #ad75f3; }
+#patientSpace .workspace-sidebar > button:hover,
+#patientSpace .workspace-sidebar > button:focus-visible,
+#patientSpace .workspace-sidebar > button.is-active { box-shadow: inset 3px 0 #ad75f3; }
+#patientSpace .metric-card-accent,
+#doctorSpace .metric-card-accent { border-color: #e0d4f1; background: linear-gradient(145deg, #fff, #f5effd); }
+#patientSpace .eyebrow, #doctorSpace .eyebrow { color: #7542ae; }
+#patientSpace button, #doctorSpace button { background: linear-gradient(135deg, #9250df, #6035ad); }
+#patientSpace button.button-secondary, #doctorSpace button.button-secondary { color: #5b367f; background: #f4edfc; }
+#patientSpace .workspace-sidebar > button, #doctorSpace .workspace-sidebar > button { color: #d7dfef; background: transparent; box-shadow: none; }
+#patientSpace .workspace-sidebar > button:hover, #patientSpace .workspace-sidebar > button:focus-visible, #patientSpace .workspace-sidebar > button.is-active,
+#doctorSpace .workspace-sidebar > button:hover, #doctorSpace .workspace-sidebar > button:focus-visible, #doctorSpace .workspace-sidebar > button.is-active { color: #fff; background: rgb(255 255 255 / 12%); box-shadow: inset 3px 0 #ad75f3; }
+
+/* Administrator controls keep their existing flow while using the same card system. */
+#adminSpace:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; align-items: start; }
+#adminSpace > .section-heading { grid-column: 1 / -1; }
+#adminSpace > .card { width: 100%; border-color: #e4dcef; background: linear-gradient(150deg, #fff, #fcfaff); box-shadow: 0 11px 30px rgb(59 38 91 / 7%); }
+#adminSpace > .card:last-child { grid-column: 1 / -1; }
+#adminSpace .eyebrow { color: #7542ae; }
+#adminSpace h2, #adminSpace h3 { color: #2e2043; }
+#adminSpace button { background: linear-gradient(135deg, #9250df, #6035ad); }
+#adminSpace button.button-secondary { border-color: #ded0f0; color: #5b367f; background: #f4edfc; box-shadow: none; }
+#adminSpace input:focus, #adminSpace textarea:focus, #adminSpace select:focus { border-color: #9250df; box-shadow: 0 0 0 4px rgb(146 80 223 / 13%); }
+body.workspace-view .ledger-section { margin-top: 28px; }
+body.workspace-view .chain-status.success { color: #55347b; background: #f2eafd; }
+@media (max-width: 760px) {
+  #adminSpace:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  #adminSpace > .section-heading, #adminSpace > .card:last-child { grid-column: auto; }
+}
+
+/* Clinical workspace palette follows the teal hospital dashboard references. */
+body.workspace-view { background: radial-gradient(ellipse at 8% 4%, rgb(61 166 153 / 11%), transparent 25rem), radial-gradient(ellipse at 94% 16%, rgb(69 133 143 / 9%), transparent 28rem), #eef5f4; }
+body.workspace-view .site-header { border-bottom-color: rgb(255 255 255 / 10%); background: linear-gradient(120deg, #123c43, #102d3c 70%, #155451); }
+body.workspace-view .brand-mark { border-color: rgb(211 255 245 / 34%); background: linear-gradient(145deg, #61d0bb, #168778); }
+body.workspace-view .workspace-heading { border-color: #cbe5df; background: linear-gradient(110deg, #e4f5f0, #edf7f5); box-shadow: 0 14px 36px rgb(31 78 72 / 8%); }
+body.workspace-view .workspace-heading h2 { color: #123d42; }
+body.workspace-view .workspace-heading .eyebrow, body.workspace-view .role-space .eyebrow, body.workspace-view .ledger-section .eyebrow { color: #168578; }
+body.workspace-view .role-space .card, body.workspace-view #profilePanel, body.workspace-view .ledger-section .card { border-color: #d7e8e3; box-shadow: 0 11px 30px rgb(25 82 76 / 7%); }
+body.workspace-view .role-space h2, body.workspace-view .role-space h3, body.workspace-view #profilePanel h3, body.workspace-view .ledger-section h2 { color: #173d45; }
+body.workspace-view #patientSpace .role-main button, body.workspace-view #doctorSpace .role-main button, body.workspace-view #adminSpace button:not(.button-danger), body.workspace-view #profilePanel button:not(.button-danger), body.workspace-view .ledger-section button:not(.button-danger) { background: linear-gradient(135deg, #208f83, #176f6c); box-shadow: 0 8px 16px rgb(20 112 100 / 14%); }
+body.workspace-view .role-space button.button-secondary, body.workspace-view #profilePanel button.button-secondary, body.workspace-view .ledger-section button.button-secondary { border-color: #c9e0d9; color: #1b625c; background: #edf7f4; box-shadow: none; }
+body.workspace-view .role-space input:focus, body.workspace-view .role-space textarea:focus, body.workspace-view .role-space select:focus, body.workspace-view #profilePanel input:focus { border-color: #258d81; box-shadow: 0 0 0 4px rgb(37 141 129 / 13%); }
+#patientSpace .workspace-sidebar, #doctorSpace .workspace-sidebar, #adminSpace .admin-workspace-sidebar { border-color: #153c43; background: linear-gradient(170deg, #173c42, #132e39); }
+#patientSpace .workspace-sidebar > button:hover, #patientSpace .workspace-sidebar > button:focus-visible, #patientSpace .workspace-sidebar > button.is-active, #doctorSpace .workspace-sidebar > button:hover, #doctorSpace .workspace-sidebar > button:focus-visible, #doctorSpace .workspace-sidebar > button.is-active { background: rgb(103 210 184 / 14%); box-shadow: inset 3px 0 #63d1b8; }
+#patientSpace .metric-card-accent, #doctorSpace .metric-card-accent { border-color: #cce6dc; background: linear-gradient(145deg, #fff, #eff9f5); }
+#patientSpace .eyebrow, #doctorSpace .eyebrow { color: #168578; }
+#patientSpace .role-main button, #doctorSpace .role-main button { background: linear-gradient(135deg, #208f83, #176f6c); }
+#patientSpace .role-main button.button-secondary, #doctorSpace .role-main button.button-secondary { color: #1b625c; background: #edf7f4; }
+#patientSpace .workspace-sidebar > button, #doctorSpace .workspace-sidebar > button { color: #d7e9e5; background: transparent; box-shadow: none; }
+.record-type-badge { display: inline-flex; width: fit-content; margin: 5px 0; padding: 5px 9px; border: 1px solid #c8e4dc; border-radius: 999px; color: #17675f; background: #eaf7f2; font-size: .72rem; font-weight: 800; }
+.request-type-badge { display: inline-flex; width: fit-content; margin: 5px 0; padding: 5px 9px; border: 1px solid #c8e4dc; border-radius: 999px; color: #17675f; background: #eaf7f2; font-size: .72rem; font-weight: 800; }
+
+#adminSpace:not([hidden]) { display: grid; grid-template-columns: 205px minmax(0, 1fr); gap: 0 20px; align-items: start; }
+.admin-workspace-sidebar { position: sticky; top: 18px; display: flex; min-width: 0; min-height: 410px; flex-direction: column; gap: 6px; padding: 18px 12px; border: 1px solid #153c43; border-radius: 18px; color: #e8f3f0; background: linear-gradient(170deg, #173c42, #132e39); box-shadow: 0 15px 34px rgb(17 55 57 / 12%); }
+.admin-workspace-sidebar > button { width: 100%; min-height: 40px; padding: 9px 12px; border: 0; border-radius: 10px; color: #d7e9e5; background: transparent; box-shadow: none; font-size: .84rem; font-weight: 650; text-align: left; }
+.admin-workspace-sidebar > button:hover, .admin-workspace-sidebar > button:focus-visible { color: #fff; background: rgb(103 210 184 / 14%); box-shadow: inset 3px 0 #63d1b8; outline: none; }
+.admin-avatar { background: linear-gradient(145deg, #55bca6, #247e7a); }
+.admin-main { display: grid; min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; align-items: start; }
+#adminSpace .admin-main > .section-heading, #adminSpace .admin-main > .admin-metrics { grid-column: 1 / -1; }
+#adminSpace .admin-main > .card { width: 100%; border-color: #d7e8e3; background: linear-gradient(150deg, #fff, #f7fbfa); box-shadow: 0 11px 30px rgb(25 82 76 / 7%); }
+#adminSpace .admin-main > .card:last-child { grid-column: 1 / -1; }
+#adminSpace .admin-main .eyebrow { color: #168578; }
+#adminSpace .admin-main h2, #adminSpace .admin-main h3 { color: #173d45; }
+#adminSpace .admin-metrics { margin: 0 0 12px; }
+#adminSpace .metric-card-accent { border-color: #c8e4dc; background: linear-gradient(145deg, #fff, #eff9f5); }
+#adminSpace .admin-workspace-sidebar button { background: transparent; box-shadow: none; }
+#adminSpace .admin-workspace-sidebar button:hover, #adminSpace .admin-workspace-sidebar button:focus-visible { background: rgb(103 210 184 / 14%); box-shadow: inset 3px 0 #63d1b8; }
+body.workspace-view #adminSpace .admin-workspace-sidebar > button { color: #d7e9e5; background: transparent; box-shadow: none; }
+body.workspace-view #adminSpace .admin-workspace-sidebar > button:hover, body.workspace-view #adminSpace .admin-workspace-sidebar > button:focus-visible { color: #fff; background: rgb(103 210 184 / 14%); box-shadow: inset 3px 0 #63d1b8; }
+#adminSpace .button-danger { border: 1px solid #f1cfcb; color: #9a3f3f; background: #fff0ef; box-shadow: none; }
+body.workspace-view .ledger-section { margin-top: 28px; }
+body.workspace-view .chain-status.success { color: #176557; background: #e3f5ef; }
+@media (max-width: 900px) {
+  #adminSpace:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .admin-workspace-sidebar { position: static; min-height: 0; margin-bottom: 16px; }
+  .admin-workspace-sidebar > button { width: auto; }
+}
+@media (max-width: 680px) {
+  #adminSpace .admin-main { grid-template-columns: minmax(0, 1fr); }
+  #adminSpace .admin-main > .section-heading, #adminSpace .admin-main > .admin-metrics, #adminSpace .admin-main > .card:last-child { grid-column: auto; }
+}
+
+/* Match every signed-in role to the violet landing page while keeping clinical cards light. */
+body.workspace-view { background: radial-gradient(ellipse at 8% 4%, rgb(132 83 200 / 12%), transparent 25rem), radial-gradient(ellipse at 94% 16%, rgb(170 131 224 / 13%), transparent 28rem), #f3eff9; }
+body.workspace-view .site-header { border-bottom-color: rgb(255 255 255 / 10%); background: linear-gradient(120deg, #100b1b, #1c1230 70%, #321b50); }
+body.workspace-view .brand-mark { border-color: rgb(229 204 255 / 35%); background: linear-gradient(145deg, #b165ff, #7438d0); }
+body.workspace-view .workspace-heading { border-color: #e2d7f1; background: linear-gradient(110deg, #f7f1ff, #eee5fa); box-shadow: 0 14px 36px rgb(77 49 119 / 9%); }
+body.workspace-view .workspace-heading h2 { color: #28193d; }
+body.workspace-view .workspace-heading .eyebrow, body.workspace-view .role-space .eyebrow, body.workspace-view .ledger-section .eyebrow { color: #7542ae; }
+body.workspace-view .role-space .card, body.workspace-view #profilePanel, body.workspace-view .ledger-section .card { border-color: #e4dcef; box-shadow: 0 11px 30px rgb(59 38 91 / 7%); }
+body.workspace-view .role-space h2, body.workspace-view .role-space h3, body.workspace-view #profilePanel h3, body.workspace-view .ledger-section h2 { color: #2e2043; }
+body.workspace-view #patientSpace .role-main button, body.workspace-view #doctorSpace .role-main button, body.workspace-view #adminSpace button:not(.button-danger), body.workspace-view #profilePanel button:not(.button-danger), body.workspace-view .ledger-section button:not(.button-danger) { background: linear-gradient(135deg, #9250df, #6035ad); box-shadow: 0 8px 16px rgb(93 51 150 / 14%); }
+body.workspace-view .role-space button.button-secondary, body.workspace-view #profilePanel button.button-secondary, body.workspace-view .ledger-section button.button-secondary { border-color: #ded0f0; color: #5b367f; background: #f4edfc; box-shadow: none; }
+body.workspace-view .role-space input:focus, body.workspace-view .role-space textarea:focus, body.workspace-view .role-space select:focus, body.workspace-view #profilePanel input:focus { border-color: #9250df; box-shadow: 0 0 0 4px rgb(146 80 223 / 13%); }
+#patientSpace .workspace-sidebar, #doctorSpace .workspace-sidebar, #adminSpace .admin-workspace-sidebar { border-color: #2a1c3a; background: linear-gradient(170deg, #241632, #15111f); }
+#patientSpace .metric-card-accent, #doctorSpace .metric-card-accent, #adminSpace .metric-card-accent { border-color: #e0d4f1; background: linear-gradient(145deg, #fff, #f5effd); }
+#patientSpace .eyebrow, #doctorSpace .eyebrow { color: #7542ae; }
+#patientSpace .role-main button, #doctorSpace .role-main button { background: linear-gradient(135deg, #9250df, #6035ad); }
+#patientSpace .role-main button.button-secondary, #doctorSpace .role-main button.button-secondary { color: #5b367f; background: #f4edfc; }
+#patientSpace .workspace-sidebar > button, #doctorSpace .workspace-sidebar > button { color: #e5d9f4; background: transparent; box-shadow: none; }
+#patientSpace .workspace-sidebar > button:hover, #patientSpace .workspace-sidebar > button:focus-visible, #patientSpace .workspace-sidebar > button.is-active, #doctorSpace .workspace-sidebar > button:hover, #doctorSpace .workspace-sidebar > button:focus-visible, #doctorSpace .workspace-sidebar > button.is-active { color: #fff; background: rgb(184 128 247 / 16%); box-shadow: inset 3px 0 #b87cff; }
+#adminSpace:not([hidden]) { grid-template-columns: 205px minmax(0, 1fr); }
+.admin-workspace-sidebar { border-color: #2a1c3a; background: linear-gradient(170deg, #241632, #15111f); }
+.admin-workspace-sidebar > button { color: #e5d9f4; background: transparent; box-shadow: none; }
+.admin-workspace-sidebar > button:hover, .admin-workspace-sidebar > button:focus-visible { color: #fff; background: rgb(184 128 247 / 16%); box-shadow: inset 3px 0 #b87cff; }
+#adminSpace .admin-main > .card { border-color: #e4dcef; background: linear-gradient(150deg, #fff, #fcfaff); box-shadow: 0 11px 30px rgb(59 38 91 / 7%); }
+#adminSpace .admin-main .eyebrow { color: #7542ae; }
+#adminSpace .admin-main h2, #adminSpace .admin-main h3 { color: #2e2043; }
+#adminSpace .admin-workspace-sidebar button { background: transparent; box-shadow: none; }
+#adminSpace .admin-workspace-sidebar button:hover, #adminSpace .admin-workspace-sidebar button:focus-visible { background: rgb(184 128 247 / 16%); box-shadow: inset 3px 0 #b87cff; }
+body.workspace-view #adminSpace .admin-workspace-sidebar > button { color: #e5d9f4; background: transparent; box-shadow: none; }
+body.workspace-view #adminSpace .admin-workspace-sidebar > button:hover, body.workspace-view #adminSpace .admin-workspace-sidebar > button:focus-visible { color: #fff; background: rgb(184 128 247 / 16%); box-shadow: inset 3px 0 #b87cff; }
+#adminSpace .button-danger { border: 1px solid #f1cfcb; color: #9a3f3f; background: #fff0ef; box-shadow: none; }
+.record-type-badge, .request-type-badge { border-color: #e0d4f1; color: #593481; background: #f5effd; }
+.admin-account-filters, .op-result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.admin-account-filters { margin: 12px 0; }
+.admin-account-filters button.is-active { color: #fff; background: linear-gradient(135deg, #9250df, #6035ad); }
+.op-registration-section { margin-top: 32px; padding: clamp(20px, 4vw, 34px); border: 1px solid rgb(202 166 255 / 16%); border-radius: 20px; background: linear-gradient(145deg, #1e152f, #130e20); box-shadow: 0 18px 48px rgb(0 0 0 / 24%); }
+.op-registration-section .portal-heading h2 { color: #f5efff; }
+.op-registration-section .portal-heading .muted { color: #b5a9c7; }
+.op-registration-section .demo-data-notice { border-color: rgb(242 200 116 / 28%); color: #f0dfb8; background: rgb(95 67 24 / 24%); }
+.op-registration-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+.op-registration-form label { color: #e8ddf6; }
+.op-registration-form input, .op-registration-form select, .op-registration-form textarea { border-color: rgb(217 195 248 / 22%); color: #f5efff; background: #151020; }
+.op-registration-form input:focus, .op-registration-form select:focus, .op-registration-form textarea:focus { border-color: #a66af1; background: #1a1427; box-shadow: 0 0 0 4px rgb(157 91 234 / 16%); }
+.op-registration-form .form-wide { grid-column: 1 / -1; }
+.phone-input { display: grid; grid-template-columns: minmax(150px, 0.9fr) minmax(0, 1.4fr); gap: 8px; }
+.phone-input select, .phone-input input { width: 100%; min-width: 0; }
+.field-output { display: block; min-height: 42px; padding: 11px 12px; border: 1px solid rgb(217 195 248 / 22%); border-radius: 10px; color: #f5efff; background: #151020; }
+.sidebar-logout { margin-top: 10px; border: 1px solid rgb(255 255 255 / 18%) !important; color: #f4f6fb !important; background: transparent !important; box-shadow: none !important; }
+.sidebar-logout:hover, .sidebar-logout:focus-visible { background: rgb(255 255 255 / 10%) !important; }
+.consent-check { display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; }
+.consent-check input { width: 18px; min-width: 18px; min-height: 18px; margin-top: 2px; }
+.consent-check span { color: inherit; font-size: .84rem; }
+.op-registration-result { margin-top: 18px; padding: 20px; border: 1px solid rgb(202 166 255 / 20%); border-radius: 16px; color: #f5efff; background: rgb(255 255 255 / 5%); }
+.op-registration-result h3 { color: #e5caff; }
+.op-registration-result .muted { color: #c6b8d8; }
+@media (max-width: 760px) {
+  #adminSpace:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .op-registration-form { grid-template-columns: minmax(0, 1fr); }
+  .op-registration-form .form-wide { grid-column: auto; }
+  .phone-input { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Shared clinic palette for the three signed-in workspaces. */
+body.workspace-view #patientSpace,
+body.workspace-view #doctorSpace,
+body.workspace-view #adminSpace {
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid #e2d8f1;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #f7f3fc, #f1ebfa);
+}
+body.workspace-view #adminSpace .admin-main button:not(.button-secondary):not(.button-danger),
+body.workspace-view #adminSpace .admin-user-panel button:not(.button-secondary):not(.button-danger) {
+  color: #fff;
+  background: linear-gradient(135deg, #604ab2, #47338f);
+  box-shadow: 0 8px 16px rgb(71 51 143 / 18%);
+}
+body.workspace-view #adminSpace .admin-main button:not(.button-secondary):not(.button-danger):hover {
+  background: linear-gradient(135deg, #523d9f, #3d2b80);
+}
+body.workspace-view #adminSpace .admin-main .button-secondary,
+body.workspace-view #adminSpace .admin-user-panel .button-secondary {
+  border-color: #ded4ef;
+  color: #4e3b83;
+  background: #f4effb;
+  box-shadow: none;
+}
+.admin-user-panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.admin-account-tabs { display: flex; width: fit-content; gap: 8px; margin: 4px 0 8px; padding: 5px; border: 1px solid #e5dcf2; border-radius: 12px; background: #f7f3fc; }
+.admin-account-tabs button { min-width: 112px; color: #51427c !important; background: transparent !important; box-shadow: none !important; }
+.admin-account-tabs button.is-active { color: #fff !important; background: linear-gradient(135deg, #604ab2, #47338f) !important; box-shadow: 0 5px 12px rgb(71 51 143 / 18%) !important; }
+.admin-user-panel { min-width: 0; padding: 16px; border: 1px solid #e5dcf2; border-radius: 14px; background: linear-gradient(145deg, #fff, #faf7ff); }
+.admin-user-panel h4 { margin: 0 0 12px; color: #44346c; }
+.admin-user-panel .list-row { align-items: flex-start; flex-wrap: wrap; }
+.admin-user-panel .list-row > div { flex: 1 1 360px; }
+#adminUsersCard { grid-column: 1 / -1; }
+body.workspace-view #patientSpace .role-main button:not(.button-secondary):not(.button-quiet):not(.button-danger) { background: linear-gradient(135deg, #9250df, #6035ad); }
+body.workspace-view #doctorSpace .role-main button:not(.button-secondary):not(.button-quiet):not(.button-danger) { background: linear-gradient(135deg, #287f87, #1c626c); }
+@media (max-width: 760px) { .admin-account-tabs { width: 100%; } .admin-account-tabs button { flex: 1; min-width: 0; } }

@@ -29,4 +29,22 @@ class RecordStorageTest {
                 Base64.getEncoder().encodeToString(new byte[32]));
         assertThrows(IllegalArgumentException.class, () -> storage.store("..\\outside", new byte[] {1}));
     }
+
+    @Test
+    void decryptsWithRetainedOldKeyAndEncryptsWithTheNewActiveKey() {
+        String oldKey = Base64.getEncoder().encodeToString(new byte[32]);
+        byte[] newBytes = new byte[32];
+        java.util.Arrays.fill(newBytes, (byte) 7);
+        String newKey = Base64.getEncoder().encodeToString(newBytes);
+        RecordStorage beforeRotation = new RecordStorage(tempDir.toString(), oldKey, "", "old");
+        String id = "550e8400-e29b-41d4-a716-446655440000";
+        byte[] oldPayload = "old synthetic record".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        beforeRotation.store(id, oldPayload);
+
+        String keyRing = "old:" + oldKey + ",new:" + newKey;
+        RecordStorage afterRotation = new RecordStorage(tempDir.toString(), "", keyRing, "new");
+        assertArrayEquals(oldPayload, afterRotation.read(id));
+        String encryptedText = afterRotation.encryptText("rotated profile value");
+        assertEquals("rotated profile value", afterRotation.decryptText(encryptedText));
+    }
 }

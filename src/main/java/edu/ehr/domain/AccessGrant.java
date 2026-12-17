@@ -8,7 +8,8 @@ import java.time.Instant;
 public class AccessGrant {
     public enum Source {
         CREATOR_DOCTOR,
-        ADMINISTRATOR
+        ADMINISTRATOR,
+        PATIENT_SELECTION
     }
 
     @Id

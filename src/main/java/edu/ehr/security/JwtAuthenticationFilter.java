@@ -28,10 +28,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain chain) throws ServletException, IOException {
-        String header = request.getHeader("Authorization");
-        if (header != null && header.startsWith("Bearer ")) {
+        String token = bearerToken(request);
+        if (token != null) {
             try {
-                Long userId = Long.valueOf(jwtService.subject(header.substring(7)));
+                Long userId = Long.valueOf(jwtService.subject(token));
                 UserAccount user = users.findById(userId).orElse(null);
                 if (user != null && user.isVerified()) {
                     var auth = new UsernamePasswordAuthenticationToken(
@@ -44,5 +44,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
         }
         chain.doFilter(request, response);
+    }
+
+    private String bearerToken(HttpServletRequest request) {
+        String header = request.getHeader("Authorization");
+        if (header != null && header.startsWith("Bearer ")) return header.substring(7);
+        if (request.getCookies() == null) return null;
+        for (var cookie : request.getCookies()) {
+            if ("EHR_AUTH".equals(cookie.getName())) return cookie.getValue();
+        }
+        return null;
     }
 }

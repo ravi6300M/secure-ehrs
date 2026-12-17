@@ -40,4 +40,6 @@ public class JwtService {
         return Jwts.parser().verifyWith(key).build().parseSignedClaims(token)
                 .getPayload().getSubject();
     }
+
+    public long ttlSeconds() { return ttlSeconds; }
 }

@@ -21,6 +21,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.http.HttpStatus;
@@ -33,7 +34,8 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api")
 public class CareRequestController {
     public record PatientRequestBody(@NotBlank String type, @NotBlank @Size(max = 1200) String message,
-                                     @Email @NotBlank String doctorEmail) { }
+                                     @Email String doctorEmail, Long doctorId, Boolean grantDoctorAccess,
+                                     @jakarta.validation.constraints.FutureOrPresent LocalDate appointmentDate) { }
     public record PasswordRequestBody(@NotBlank @Size(min = 12, max = 72) String password,
                                       @Size(max = 1200) String message) { }
     public record ProfileRequestBody(@NotBlank @Email String email,
@@ -78,6 +80,7 @@ public class CareRequestController {
 
     @PostMapping("/patients/{patientId}/requests")
     @ResponseStatus(HttpStatus.CREATED)
+    @org.springframework.transaction.annotation.Transactional
     public RequestView createPatientRequest(@PathVariable Long patientId,
                                             @Valid @RequestBody PatientRequestBody body,
                                             Authentication authentication) {
@@ -87,14 +90,37 @@ public class CareRequestController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Patients may only create their own care requests");
         }
         String type = body.type().trim().toUpperCase(Locale.ROOT);
-        if (!type.equals("TREATMENT") && !type.equals("MEDICINE")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Request type must be TREATMENT or MEDICINE");
+        if (!java.util.Set.of("TREATMENT", "MEDICINE", "APPOINTMENT", "RECORD_REVIEW", "OTHER").contains(type)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported care request type");
         }
-        UserAccount doctor = users.findByEmailIgnoreCase(body.doctorEmail().trim())
-                .filter(account -> account.getRole() == Role.DOCTOR
-                        && account.isVerified())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Verified doctor not found"));
-        CareRequest request = requests.save(new CareRequest(patientId, doctor.getId(), null, type, body.message().trim()));
+        UserAccount doctor;
+        if (body.doctorId() != null) {
+            doctor = users.findById(body.doctorId())
+                    .filter(account -> account.getRole() == Role.DOCTOR && account.isVerified())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Verified doctor not found"));
+        } else {
+            String doctorEmail = body.doctorEmail() == null ? "" : body.doctorEmail().trim();
+            if (doctorEmail.isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a verified doctor");
+            }
+            doctor = users.findByEmailIgnoreCase(doctorEmail)
+                    .filter(account -> account.getRole() == Role.DOCTOR && account.isVerified())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Verified doctor not found"));
+        }
+        if (type.equals("APPOINTMENT")) {
+            if (!Boolean.TRUE.equals(body.grantDoctorAccess())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Consent to time-limited doctor access is required with an appointment request");
+            }
+            if (body.appointmentDate() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a preferred OP date");
+            }
+            access.create(patientId, doctor.getEmail(), 168, edu.ehr.domain.AccessGrant.Source.PATIENT_SELECTION);
+        }
+        String requestMessage = type.equals("APPOINTMENT")
+                ? "Preferred OP date: " + body.appointmentDate() + ". " + body.message().trim()
+                : body.message().trim();
+        CareRequest request = requests.save(new CareRequest(patientId, doctor.getId(), null, type, requestMessage));
         audit.record(actor, patientId, type + "_REQUEST_CREATED", null);
         return view(request);
     }
@@ -106,6 +132,7 @@ public class CareRequestController {
         if (!actor.equals(patientId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not your care requests");
         }
+        audit.record(actor, patientId, "CARE_REQUESTS_LISTED", null);
         return requests.findByPatientIdOrderByCreatedAtDesc(patientId).stream().map(this::view).toList();
     }
 
@@ -113,10 +140,12 @@ public class CareRequestController {
     public List<RequestView> doctorRequests(Authentication authentication) {
         Long doctorId = actorId(authentication);
         requireVerifiedDoctor(doctorId);
-        return requests.findByDoctorIdOrderByCreatedAtDesc(doctorId).stream()
-                .filter(request -> request.getRequestType().equals("TREATMENT")
-                        || request.getRequestType().equals("MEDICINE"))
-                .map(this::view).toList();
+        var items = requests.findByDoctorIdOrderByCreatedAtDesc(doctorId).stream()
+                .filter(this::isPatientCareRequest)
+                .toList();
+        items.stream().map(CareRequest::getPatientId).distinct()
+                .forEach(patientId -> audit.record(doctorId, patientId, "DOCTOR_CARE_REQUESTS_LISTED", null));
+        return items.stream().map(this::view).toList();
     }
 
     @PutMapping("/doctor/requests/{requestId}")
@@ -127,8 +156,7 @@ public class CareRequestController {
         requireVerifiedDoctor(doctorId);
         CareRequest request = requests.findById(requestId)
                 .filter(item -> item.getDoctorId().equals(doctorId)
-                        && (item.getRequestType().equals("TREATMENT")
-                        || item.getRequestType().equals("MEDICINE")))
+                        && isPatientCareRequest(item))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Care request not found"));
         if (!request.getStatus().equals("PENDING")) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This request has already been answered");
@@ -312,6 +340,11 @@ public class CareRequestController {
         return request.getRequestType().equals("PATIENT_PASSWORD_CHANGE")
                 || request.getRequestType().equals("DOCTOR_PASSWORD_CHANGE")
                 || request.getRequestType().equals("DOCTOR_PROFILE_CHANGE");
+    }
+
+    private boolean isPatientCareRequest(CareRequest request) {
+        return java.util.Set.of("TREATMENT", "MEDICINE", "APPOINTMENT", "RECORD_REVIEW", "OTHER")
+                .contains(request.getRequestType());
     }
 
     private AdminRequestView adminView(CareRequest request) {
