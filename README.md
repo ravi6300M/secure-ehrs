@@ -2,6 +2,10 @@
 
 This repository is a runnable **academic demonstrator**, not a clinical system or production blockchain. It uses synthetic data only. The prototype demonstrates patient consent, BCrypt/JWT authentication, AES-256-GCM encrypted off-chain record files, SHA-256 integrity commitments, and a persisted hash-linked ledger.
 
+## Share the website
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the Render Blueprint and the steps to create a public URL for the complete web application and API. The free demo uses a temporary database and must contain synthetic data only.
+
 ## What is implemented
 
 - Spring Boot REST API and a role-aware browser workspace at `http://localhost:8080/`.

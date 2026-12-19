@@ -229,18 +229,12 @@ function clearSession() {
   state.role = "";
   state.displayName = "";
   ["ehr.userId", "ehr.role", "ehr.displayName"].forEach((key) => sessionStorage.removeItem(key));
-  ["doctorPatientId"].forEach((id) => {
-    const field = byId(id);
-    if (field) field.value = "";
-  });
-  byId("doctorEditPatient").hidden = true;
-  ["patientRecords", "patientGrants", "doctorRecords", "adminUsers",
+  ["patientRecords", "doctorRecords", "adminUsers",
     "recordDetail", "doctorRecordDetail", "chainBlocks", "patientRequests",
     "doctorRequests", "adminDeletionRequests", "adminRequests", "adminPatientRecords",
-    "adminDoctorGrants"].forEach((id) => byId(id)?.replaceChildren());
+    "adminAllRecords"].forEach((id) => byId(id)?.replaceChildren());
   byId("feedback").textContent = "";
   byId("feedback").hidden = true;
-  byId("adminDoctorGrantForm").hidden = true;
   updateWorkspace();
 }
 
@@ -263,27 +257,36 @@ function updateWorkspace() {
   byId("patientRecordProfile").hidden = state.role !== "PATIENT";
   if (state.role === "PATIENT" || state.role === "DOCTOR") {
     const roleSpace = byId(state.role === "PATIENT" ? "patientSpace" : "doctorSpace");
-    roleSpace.querySelector(".role-main").prepend(byId("profilePanel"));
+    const roleMain = roleSpace.querySelector(".role-main");
+    if (state.role === "PATIENT") roleMain.prepend(byId("patientRecordProfile"));
+    byId("profilePanel").hidden = true;
   } else {
     byId("workspace").insertBefore(byId("profilePanel"), byId("patientSpace"));
     document.querySelectorAll("[data-profile-basics]").forEach((item) => { item.hidden = false; });
+    byId("profilePanel").hidden = true;
   }
+  byId("navProfile").hidden = true;
+  byId("navAbout").hidden = signedIn;
+  byId("navExplore").hidden = false;
+  byId("navDashboard").hidden = signedIn;
   if (!signedIn) return;
 
-  byId("welcomeTitle").textContent = `Welcome${state.displayName ? `, ${state.displayName}` : ""}`;
+  byId("welcomeTitle").textContent = `${state.role === "ADMIN" ? "Administrator" : state.role === "DOCTOR" ? "Doctor" : "Patient"} Dashboard`;
   byId("identity").textContent = `${state.role} · Account #${state.userId}`;
   if (state.role === "PATIENT") {
     byId("patientSidebarAccount").textContent = `#${state.userId}`;
     byId("patientMetricId").textContent = `#${state.userId}`;
-    setWorkspaceView("profile");
+    setWorkspaceView("dashboard");
     loadPatientData().catch((error) => notify(error.message, "error"));
   } else if (state.role === "DOCTOR") {
     byId("doctorSidebarAccount").textContent = `#${state.userId}`;
     byId("doctorMetricId").textContent = `#${state.userId}`;
-    setWorkspaceView("profile");
+    setWorkspaceView("dashboard");
+    loadDoctorAllRecords().catch((error) => notify(error.message, "error"));
     loadDoctorRequests().catch((error) => notify(error.message, "error"));
   } else if (state.role === "ADMIN") {
     setAdminView("overview");
+    loadAdminAllRecords().catch((error) => notify(error.message, "error"));
     loadAdminUsers().catch((error) => notify(error.message, "error"));
     loadOpRegistrations().catch((error) => notify(error.message, "error"));
     loadAdminDeletionRequests().catch((error) => notify(error.message, "error"));
@@ -296,8 +299,9 @@ function updateWorkspace() {
 function setAdminView(view) {
   const main = byId("adminSpace").querySelector(".admin-main");
   main.querySelectorAll(":scope > .card, :scope > .dashboard-metrics").forEach((panel) => {
+    const overviewPanel = panel.id === "adminRecordsCard" || panel.id === "adminOpCard";
     panel.hidden = view === "overview"
-      ? !["adminMetrics", "adminOpCard"].includes(panel.id)
+      ? !overviewPanel && panel.id !== "adminMetrics"
       : panel.id !== view && !(view === "adminRequestsCard" && panel.id === "adminDeletionCard");
   });
 }
@@ -307,15 +311,16 @@ function setWorkspaceView(view) {
   state.workspaceView = view;
   const roleSpace = byId(state.role === "PATIENT" ? "patientSpace" : "doctorSpace");
   roleSpace.querySelectorAll("[data-view-panel]").forEach((panel) => {
-    panel.hidden = panel.dataset.viewPanel !== view;
+    panel.hidden = panel.id === "patientCareRequestCard" || panel.dataset.viewPanel !== view;
   });
   roleSpace.querySelectorAll(".dashboard-grid:not([data-view-panel])").forEach((grid) => {
     grid.hidden = Array.from(grid.children).every((child) => child.hidden);
   });
   const isRecordsView = state.role === "PATIENT" && view === "records";
-  byId("profilePanel").hidden = view !== "profile" && !isRecordsView;
+  byId("profilePanel").hidden = true;
   byId("patientRecordProfile").hidden = !isRecordsView;
   roleSpace.querySelectorAll("[data-workspace-view]").forEach((button) => {
+    if (button.dataset.workspaceView === "profile") button.hidden = true;
     const active = button.dataset.workspaceView === view;
     button.classList.toggle("is-active", active);
     if (active) button.setAttribute("aria-current", "page");
@@ -325,11 +330,9 @@ function setWorkspaceView(view) {
     item.hidden = isRecordsView;
   });
   const labels = {
-    profile: "My profile",
     dashboard: "Dashboard",
     records: "Medical records",
     requests: "Care requests",
-    permissions: "Access permissions",
     patients: "Patient accounts",
     "clinical-records": "Clinical records",
     "profile-security": "Profile & security"
@@ -354,15 +357,23 @@ function addText(parent, tag, className, value) {
   return element;
 }
 
+function addFormField(parent, label, value) {
+  const field = document.createElement("div");
+  field.className = "record-detail-field";
+  addText(field, "span", "muted", label);
+  addText(field, "strong", "record-value", value ?? "Not provided");
+  parent.append(field);
+}
+
 function patientId() {
   if (state.role !== "PATIENT" || !state.userId) {
-    throw new Error("Sign in with a patient account to manage your records and permissions.");
+    throw new Error("Sign in with a patient account to manage your records.");
   }
   return encodeURIComponent(state.userId);
 }
 
 async function loadPatientData() {
-  await Promise.all([loadPatientRecords(), loadGrants(), loadPatientRequests()]);
+  await Promise.all([loadPatientRecords(), loadPatientRequests()]);
 }
 
 async function loadProfile() {
@@ -585,19 +596,30 @@ function recordTypeLabel(type) {
   const labels = {
     GENERAL: "General",
     VISIT_NOTE: "Visit note",
+    CONSULTATION_NOTE: "Consultation note",
+    PROGRESS_NOTE: "Progress note",
     DIAGNOSIS: "Diagnosis",
     PRESCRIPTION: "Prescription",
     LAB_RESULT: "Lab result",
     IMAGING: "Imaging",
-    DISCHARGE_SUMMARY: "Discharge summary"
+    MEDICATION_LIST: "Medication list",
+    LAB_REPORT: "Laboratory report",
+    IMAGING_REPORT: "Imaging report",
+    PROCEDURE_REPORT: "Procedure report",
+    DISCHARGE_SUMMARY: "Discharge summary",
+    REFERRAL_LETTER: "Referral letter",
+    IMMUNIZATION: "Immunization record"
   };
   return labels[type] || labels.GENERAL;
 }
 
 const recordTypeOptions = [
-  ["VISIT_NOTE", "Visit note"], ["DIAGNOSIS", "Diagnosis"],
-  ["PRESCRIPTION", "Prescription"], ["LAB_RESULT", "Lab result"],
-  ["IMAGING", "Imaging"], ["DISCHARGE_SUMMARY", "Discharge summary"],
+  ["CONSULTATION_NOTE", "Consultation note"], ["PROGRESS_NOTE", "Progress note"],
+  ["DIAGNOSIS", "Diagnosis"], ["PRESCRIPTION", "Prescription"],
+  ["MEDICATION_LIST", "Medication list"], ["LAB_REPORT", "Laboratory report"],
+  ["IMAGING_REPORT", "Imaging report"], ["PROCEDURE_REPORT", "Procedure report"],
+  ["DISCHARGE_SUMMARY", "Discharge summary"], ["REFERRAL_LETTER", "Referral letter"],
+  ["IMMUNIZATION", "Immunization record"],
   ["GENERAL", "General / other"]
 ];
 
@@ -617,75 +639,158 @@ function renderRecords(records, container, detail, patient) {
   detail.hidden = true;
   detail.replaceChildren();
   if (!records.length) {
+    updateRecordCount(records.length, container);
     showEmpty(container, "No medical records have been added to your profile yet.");
     return;
   }
+  updateRecordCount(records.length, container);
   records.forEach((record) => {
+    const recordPatient = patient || record.patientId;
     const row = document.createElement("div");
-    row.className = "list-row";
+    row.className = "list-row record-list-card";
     const summary = document.createElement("div");
     addText(summary, "strong", "", record.title);
     addText(summary, "span", "record-type-badge", recordTypeLabel(record.recordType));
-    const patientDetails = [`${record.patientName || "Patient"}${record.patientAge !== null && record.patientAge !== undefined ? ` · Age ${record.patientAge}` : ""}`,
-      record.disease || "Diagnosis not specified", `Patient ID #${record.patientId}`];
-    addText(summary, "span", "muted", patientDetails.join(" · "));
+    const facts = document.createElement("div");
+    facts.className = "record-detail-fields";
+    addFormField(facts, "Patient", `${record.patientName || "Patient"}${record.patientAge !== null && record.patientAge !== undefined ? ` · Age ${record.patientAge}` : ""}`);
+    addFormField(facts, "Diagnosis", record.disease || "Not specified");
+    if (state.role !== "PATIENT") addFormField(facts, "Patient ID", `#${record.patientId}`);
+    addFormField(facts, "Visit date", formatDate(record.createdAt));
+    summary.append(facts);
     const read = document.createElement("button");
     read.type = "button";
     read.className = "button-secondary";
     read.textContent = "Read record";
     read.addEventListener("click", async () => {
       try {
-        const item = await api(`/api/patients/${encodeURIComponent(patient)}/records/${record.id}`);
-        renderRecordDetail(item, detail, { patientId: patient });
+        const item = await api(`/api/patients/${encodeURIComponent(recordPatient)}/records/${record.id}`);
+        renderRecordDetail(item, detail, { patientId: recordPatient });
         clearNotice();
       } catch (error) {
         notify(error.message, "error");
       }
     });
     row.append(summary, read);
-    if (state.role === "DOCTOR") {
+    if (state.role === "DOCTOR" || state.role === "ADMIN") {
+      const isAdmin = state.role === "ADMIN";
       const edit = document.createElement("button");
       edit.type = "button";
       edit.className = "button-secondary";
       edit.textContent = "Edit record";
       edit.addEventListener("click", async () => {
         try {
-          const item = await api(`/api/patients/${encodeURIComponent(patient)}/records/${record.id}`);
-          openRecordEditor(item, patient, false);
+          const item = await api(`/api/patients/${encodeURIComponent(recordPatient)}/records/${record.id}`);
+          openRecordEditor(item, recordPatient, isAdmin, container.id === "adminAllRecords");
         } catch (error) { notify(error.message, "error"); }
       });
-      const requestDelete = document.createElement("button");
-      requestDelete.type = "button";
-      requestDelete.className = "button-secondary";
-      requestDelete.textContent = "Request deletion";
-      requestDelete.addEventListener("click", async () => {
-        if (!window.confirm(`Send an administrator a request to delete "${record.title}"?`)) return;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "button-danger";
+      remove.textContent = "Delete record";
+      remove.addEventListener("click", async () => {
+        if (!window.confirm(`Permanently delete "${record.title}"? This cannot be undone.`)) return;
         try {
-          await api(`/api/patients/${encodeURIComponent(patient)}/records/${record.id}/deletion-requests`, {
-            method: "POST",
-          });
-          notify("Deletion request sent to an administrator.", "success");
+          await api(`/api/patients/${encodeURIComponent(recordPatient)}/records/${record.id}`, { method: "DELETE" });
+          if (container.id === "doctorRecords") await loadDoctorAllRecords();
+          else if (container.id === "adminAllRecords") await loadAdminAllRecords();
+          else await loadAdminPatientRecords();
+          notify("Medical record deleted.", "success");
         } catch (error) { notify(error.message, "error"); }
       });
-      const requestPassword = document.createElement("button");
-      requestPassword.type = "button";
-      requestPassword.className = "button-secondary";
-      requestPassword.textContent = "Request patient password change";
-      requestPassword.addEventListener("click", () => openPasswordRequest(patient));
-      row.append(edit, requestDelete, requestPassword);
+      row.append(edit, remove);
+    } else if (state.role === "PATIENT") {
+      const download = document.createElement("button");
+      download.type = "button";
+      download.className = "button-secondary";
+      download.textContent = "Download record";
+      download.addEventListener("click", async () => {
+        try {
+          const item = await api(`/api/patients/${encodeURIComponent(patient)}/records/${record.id}/download`);
+          downloadPatientRecord(item);
+        } catch (error) { notify(error.message, "error"); }
+      });
+      row.append(download);
     }
     container.append(row);
   });
 }
 
+function updateRecordCount(count, container) {
+  const targetId = container.id === "doctorRecords" ? "doctorMetricRecords"
+    : container.id === "adminAllRecords" ? "adminMetricRecords"
+      : container.id === "adminPatientRecords" ? "adminSelectedPatientRecordCount" : "patientMetricRecords";
+  const target = byId(targetId);
+  if (target) target.textContent = String(count);
+}
+
+async function loadDoctorAllRecords() {
+  const records = await api("/api/doctor/records");
+  renderRecords(records, byId("doctorRecords"), byId("doctorRecordDetail"), null);
+}
+
+async function loadAdminAllRecords() {
+  const records = await api("/api/admin/records");
+  renderRecords(records, byId("adminAllRecords"), byId("adminAllRecordDetail"), null);
+}
+
+function downloadPatientRecord(record) {
+  const escape = (value) => String(value ?? "Not provided").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  const fields = [
+    ["Record category", recordTypeLabel(record.recordType)], ["Patient", record.patientName],
+    ["Patient ID", `#${record.patientId}`], ["Date", formatDate(record.createdAt)],
+    ["Diagnosis", record.disease], ["Medicine", record.medicineUsed],
+    ["Treatment plan", record.treatmentPlan], ["Encounter", record.encounterType],
+    ["Treatment days", record.treatmentDays], ["Clinical details", record.content],
+    ["Bill number", record.billNumber], ["Bill amount", record.billAmount]
+  ];
+  const rows = fields.map(([label, value]) => `<tr><th>${escape(label)}</th><td>${escape(value)}</td></tr>`).join("");
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>${escape(record.title)}</title><style>body{font:16px/1.6 Arial,sans-serif;color:#203247;max-width:850px;margin:40px auto;padding:0 24px}h1{color:#176b67;border-bottom:2px solid #d9ebe7;padding-bottom:12px}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #dce5e8;white-space:pre-wrap}th{width:180px;color:#526b77}footer{margin-top:30px;color:#617582;font-size:13px}</style><h1>${escape(record.title)}</h1><table>${rows}</table><footer>Downloaded from Secure EHR.</footer></html>`;
+  const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${String(record.title || "medical-record").replace(/[^a-z0-9-_]+/gi, "-").replace(/^-|-$/g, "") || "medical-record"}.html`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function renderRecordDetail(record, container, context = {}) {
   container.replaceChildren();
+  container.classList.add("record-form-detail");
   container.hidden = false;
   addText(container, "h4", "", record.title);
   addText(container, "p", "record-type-badge", `Record category: ${recordTypeLabel(record.recordType)}`);
   addText(container, "p", "record-content", `Patient ID: #${record.patientId}`);
   addText(container, "p", "record-content",
     `Patient: ${record.patientName || "Patient"}${record.patientAge !== null && record.patientAge !== undefined ? ` · Age ${record.patientAge}` : ""}`);
+  const fields = document.createElement("div");
+  fields.className = "record-detail-fields";
+  const addField = (label, value) => {
+    if (value === null || value === undefined || value === "") return;
+    const field = document.createElement("div");
+    field.className = "record-detail-field";
+    addText(field, "span", "muted", label);
+    addText(field, "strong", "record-value", String(value));
+    fields.append(field);
+  };
+  addField("Patient ID", `#${record.patientId}`);
+  addField("Patient", `${record.patientName || "Patient"}${record.patientAge !== null && record.patientAge !== undefined ? ` · Age ${record.patientAge}` : ""}`);
+  addField("Visit date", formatDate(record.createdAt));
+  addField("Diagnosis", record.disease);
+  addField("Medicine used", record.medicineUsed);
+  addField("Treatment plan", record.treatmentPlan);
+  addField("Encounter", record.encounterType || "OP");
+  addField("Treatment days", record.treatmentDays);
+  addField("Bill number", record.billNumber);
+  addField("Bill amount", record.billAmount);
+  if (state.role !== "PATIENT") {
+    addField("Mobile", record.patientMobile);
+    addField("National ID", record.patientNationalId);
+    addField("Clinical details", record.content);
+  }
+  container.append(fields);
   if (record.disease) addText(container, "p", "record-content", `Disease / diagnosis: ${record.disease}`);
   if (record.medicineUsed) addText(container, "p", "record-content", `Medicine used: ${record.medicineUsed}`);
   if (record.billNumber || record.billAmount !== null && record.billAmount !== undefined) {
@@ -771,7 +876,7 @@ function openFormDialog(title, fields, onSubmit, submitText = "Save changes") {
   dialog.showModal();
 }
 
-function openRecordEditor(record, patient, isAdmin) {
+function openRecordEditor(record, patient, isAdmin, globalAdminList = false) {
   openFormDialog("Edit medical record", [
     { name: "title", label: "Record title", value: record.title, maxLength: 120, required: true },
     { name: "recordType", label: "Record category", value: record.recordType || "GENERAL", options: recordTypeOptions },
@@ -799,10 +904,10 @@ function openRecordEditor(record, patient, isAdmin) {
       })
     });
     if (isAdmin) {
-      await loadAdminPatientRecords();
+      if (!globalAdminList) await loadAdminPatientRecords();
+      await loadAdminAllRecords();
     } else {
-      const records = await api(`/api/patients/${encodeURIComponent(patient)}/records`);
-      renderRecords(records, byId("doctorRecords"), byId("doctorRecordDetail"), patient);
+      await loadDoctorAllRecords();
     }
     notify("Medical record updated.", "success");
   });
@@ -902,48 +1007,6 @@ async function downloadAttachment(url, fileName) {
   window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 }
 
-async function loadGrants() {
-  const grants = await api(`/api/patients/${patientId()}/grants`);
-  byId("patientMetricDoctors").textContent = String(grants.filter((grant) =>
-    !grant.revokedAt && new Date(grant.expiresAt).getTime() > Date.now() && grant.source !== "LEGACY").length);
-  const container = byId("patientGrants");
-  container.replaceChildren();
-  if (!grants.length) {
-    showEmpty(container, "No doctor access grants are listed for this patient.");
-    return;
-  }
-  grants.forEach((grant) => {
-    const row = document.createElement("div");
-    row.className = "list-row";
-    const info = document.createElement("div");
-    addText(info, "strong", "", grant.doctorEmail);
-    const revoked = Boolean(grant.revokedAt);
-    const expired = new Date(grant.expiresAt).getTime() <= Date.now();
-    const legacy = grant.source === "LEGACY";
-    const status = revoked ? "Revoked" : expired ? "Expired" : legacy ? "Inactive; request administrator reauthorization" : "Active";
-    addText(info, "span", "muted", `Grant #${grant.id} · ${status} · expires ${formatDate(grant.expiresAt)}`);
-    row.append(info);
-    if (!revoked && !expired) {
-      const revoke = document.createElement("button");
-      revoke.type = "button";
-      revoke.className = "button-danger";
-      revoke.textContent = "Revoke";
-      revoke.addEventListener("click", async () => {
-        if (!window.confirm(`Revoke access for ${grant.doctorEmail}?`)) return;
-        try {
-          await api(`/api/patients/${patientId()}/grants/${grant.id}`, { method: "DELETE" });
-          notify("Doctor access has been revoked.", "success");
-          await loadGrants();
-        } catch (error) {
-          notify(error.message, "error");
-        }
-      });
-      row.append(revoke);
-    }
-    container.append(row);
-  });
-}
-
 function openAccountEditor(user) {
   openFormDialog("Edit account", [
     { name: "displayName", label: "Display name", value: user.displayName, maxLength: 120, required: true },
@@ -980,16 +1043,6 @@ async function loadAdminUsers() {
   byId("adminMetricPatients").textContent = String(patients.length);
   byId("adminMetricDoctors").textContent = String(doctors.filter((user) => user.verified).length);
   byId("adminMetricPending").textContent = String(doctors.filter((user) => !user.verified).length);
-  const doctorSelect = byId("adminDoctorEmail");
-  const currentDoctor = doctorSelect.value;
-  doctorSelect.replaceChildren();
-  doctors.filter((doctor) => doctor.verified).forEach((doctor) => {
-    const option = document.createElement("option");
-    option.value = doctor.email;
-    option.textContent = `${doctor.displayName} · ${specialtyLabel(doctor.specialty)} · ${doctor.email}`;
-    doctorSelect.append(option);
-  });
-  if (Array.from(doctorSelect.options).some((option) => option.value === currentDoctor)) doctorSelect.value = currentDoctor;
   renderAdminUsers();
 }
 
@@ -1031,6 +1084,7 @@ function renderAdminUserList(users, container, emptyMessage) {
         try {
           await api(`/api/admin/users/${user.userId}`, { method: "DELETE" });
           await loadAdminUsers();
+          await loadAdminAllRecords();
           notify("Account deleted.", "success");
         } catch (error) { notify(error.message, "error"); }
       });
@@ -1044,8 +1098,9 @@ function renderAdminUserList(users, container, emptyMessage) {
       recordsButton.addEventListener("click", async () => {
         byId("adminPatientId").value = String(user.userId);
         try {
+          setAdminView("adminRecordsCard");
           await loadAdminPatientRecords();
-          byId("adminPatientRecords").scrollIntoView({ behavior: "smooth", block: "center" });
+          byId("adminRecordsCard").scrollIntoView({ behavior: "smooth", block: "start" });
         } catch (error) { notify(error.message, "error"); }
       });
       row.append(recordsButton);
@@ -1082,13 +1137,26 @@ async function loadOpRegistrations() {
   }
   registrations.forEach((registration) => {
     const row = document.createElement("div");
-    row.className = "list-row";
+    row.className = "list-row op-registration-card";
     const info = document.createElement("div");
     addText(info, "strong", "", `${registration.registrationNumber} · ${registration.patientName}`);
-    addText(info, "span", "muted", `${registration.doctorName} (${specialtyLabel(registration.specialty)}) · ${registration.requestedDate} at ${registration.requestedTime} · ${registration.status} · SMS ${registration.smsStatus} · Created ${formatDate(registration.createdAt)}`);
-    addText(info, "span", "muted", `Age ${registration.age} · ${registration.mobileNumber}${registration.email ? ` · ${registration.email}` : " · no email"}`);
-    addText(info, "span", "muted", `${specialtyLabel(registration.treatmentType)} · Symptoms: ${registration.treatmentRequest}`);
-    if (registration.doctorResponse) addText(info, "span", "muted", `Doctor response: ${registration.doctorResponse}`);
+    const facts = document.createElement("div");
+    facts.className = "record-detail-fields";
+    const addFact = (label, value) => {
+      const field = document.createElement("div");
+      field.className = "record-detail-field";
+      addText(field, "span", "muted", label);
+      addText(field, "strong", "record-value", value || "Not provided");
+      facts.append(field);
+    };
+    addFact("Doctor", `${registration.doctorName} · ${specialtyLabel(registration.specialty)}`);
+    addFact("Appointment", `${registration.requestedDate} at ${registration.requestedTime}`);
+    addFact("Status", `${registration.status} · SMS ${registration.smsStatus}`);
+    addFact("Patient contact", `Age ${registration.age} · ${registration.mobileNumber}${registration.email ? ` · ${registration.email}` : " · no email"}`);
+    addFact("Treatment / symptoms", `${specialtyLabel(registration.treatmentType)} · ${registration.treatmentRequest}`);
+    addFact("Registered", formatDate(registration.createdAt));
+    if (registration.doctorResponse) addFact("Doctor response", registration.doctorResponse);
+    info.append(facts);
     row.append(info);
     container.append(row);
   });
@@ -1121,22 +1189,27 @@ async function loadAdminPatientRecords() {
   const patient = byId("adminPatientId").value.trim();
   if (!patient) throw new Error("Enter a patient account ID.");
   const records = await api(`/api/admin/patients/${encodeURIComponent(patient)}/records`);
+  byId("adminSelectedPatientRecordCount").textContent = `${records.length} record${records.length === 1 ? "" : "s"} for patient #${patient}`;
   const container = byId("adminPatientRecords");
   container.replaceChildren();
   byId("adminCreateRecordForm").hidden = false;
-  byId("adminDoctorGrantForm").hidden = false;
-  await loadAdminDoctorGrants();
   if (!records.length) {
     showEmpty(container, "This patient has no records yet.");
     return;
   }
   records.forEach((record) => {
     const row = document.createElement("div");
-    row.className = "list-row";
+    row.className = "list-row record-list-card";
     const info = document.createElement("div");
     addText(info, "strong", "", record.title);
     addText(info, "span", "record-type-badge", recordTypeLabel(record.recordType));
-    addText(info, "span", "muted", `Patient ID #${record.patientId} · ${record.patientName} · Age ${record.patientAge ?? "not provided"} · ${record.disease || "Diagnosis not specified"}`);
+    const facts = document.createElement("div");
+    facts.className = "record-detail-fields";
+    addFormField(facts, "Patient", `${record.patientName} · Age ${record.patientAge ?? "not provided"}`);
+    addFormField(facts, "Patient ID", `#${record.patientId}`);
+    addFormField(facts, "Diagnosis", record.disease || "Not specified");
+    addFormField(facts, "Visit date", formatDate(record.createdAt));
+    info.append(facts);
     row.append(info);
     const read = document.createElement("button");
     read.type = "button";
@@ -1167,55 +1240,11 @@ async function loadAdminPatientRecords() {
       try {
         await api(`/api/patients/${encodeURIComponent(patient)}/records/${record.id}`, { method: "DELETE" });
         await loadAdminPatientRecords();
+        await loadAdminAllRecords();
         notify("Patient record deleted.", "success");
       } catch (error) { notify(error.message, "error"); }
     });
     row.append(edit, remove, read);
-    container.append(row);
-  });
-}
-
-async function loadAdminDoctorGrants() {
-  const patient = byId("adminPatientId").value.trim();
-  const grants = await api(`/api/admin/patients/${encodeURIComponent(patient)}/grants`);
-  const container = byId("adminDoctorGrants");
-  container.replaceChildren();
-  if (!grants.length) {
-    showEmpty(container, "No doctor access has been granted for this patient.");
-    return;
-  }
-  grants.forEach((grant) => {
-    const row = document.createElement("div");
-    row.className = "list-row";
-    const info = document.createElement("div");
-    const revoked = Boolean(grant.revokedAt);
-    const expired = new Date(grant.expiresAt).getTime() <= Date.now();
-    const active = !revoked && !expired;
-    addText(info, "strong", "", grant.doctorEmail);
-    const source = grant.source === "ADMINISTRATOR" ? "Administrator grant"
-      : grant.source === "CREATOR_DOCTOR" ? "Created-patient access" : "Legacy grant";
-    const inactive = grant.source === "LEGACY";
-    addText(info, "span", "muted",
-      `Grant #${grant.grantId} · ${source} · ${revoked ? "Revoked" : expired ? "Expired" : inactive ? "Inactive; reauthorization required" : "Active"} · expires ${formatDate(grant.expiresAt)}`);
-    row.append(info);
-    if (active) {
-      const revoke = document.createElement("button");
-      revoke.type = "button";
-      revoke.className = "button-danger";
-      revoke.textContent = "Revoke";
-      revoke.addEventListener("click", async () => {
-        if (!window.confirm(`Revoke patient #${patient} access for ${grant.doctorEmail}?`)) return;
-        try {
-          await api(`/api/admin/patients/${encodeURIComponent(patient)}/grants/${grant.grantId}`,
-            { method: "DELETE" });
-          await loadAdminDoctorGrants();
-          notify("Doctor access revoked.", "success");
-        } catch (error) {
-          notify(error.message, "error");
-        }
-      });
-      row.append(revoke);
-    }
     container.append(row);
   });
 }
@@ -1294,12 +1323,17 @@ handleSubmit(byId("registerForm"), async () => {
       mobileNumber: byId("registerMobile").value.trim(),
       password: byId("registerPassword").value,
       role: byId("registerRole").value,
-      specialty: byId("registerSpecialty").value
+      specialty: byId("registerRole").value === "DOCTOR" ? byId("registerSpecialty").value : null,
+      age: byId("registerRole").value === "PATIENT" ? Number(byId("registerAge").value) : null,
+      nationalId: byId("registerRole").value === "PATIENT" ? byId("registerNationalId").value.trim() : null
     })
   });
   byId("registerPassword").value = "";
   byId("registerMobile").value = "";
-  notify("Doctor account created. Administrator approval is required before sign-in.", "success");
+  byId("registerNationalId").value = "";
+  notify(byId("registerRole").value === "PATIENT"
+    ? `Patient account created. You can now sign in${result.userId ? ` with account #${result.userId}` : ""}.`
+    : "Doctor account created. Administrator approval is required before sign-in.", "success");
 });
 
 handleSubmit(byId("opRegistrationForm"), async () => {
@@ -1343,7 +1377,6 @@ handleSubmit(byId("patientRequestForm"), async () => {
       type,
       doctorId: Number(byId("careDoctorEmail").value),
       message,
-      grantDoctorAccess: type === "APPOINTMENT" && byId("patientDoctorConsent").checked,
       appointmentDate: appointmentDate || null
     })
   });
@@ -1416,39 +1449,6 @@ document.querySelectorAll(".sidebar-logout").forEach((button) => button.addEvent
   notify("Signed out. Clear browser storage after using a shared device.", "success");
 }));
 
-handleSubmit(byId("doctorLookupForm"), async () => {
-  const patient = byId("doctorPatientId").value.trim();
-  const records = await api(`/api/patients/${encodeURIComponent(patient)}/records`);
-  byId("doctorRecordPatientId").value = patient;
-  byId("doctorEditPatient").hidden = false;
-  renderRecords(records, byId("doctorRecords"), byId("doctorRecordDetail"), patient);
-  notify(`${records.length} authorized record${records.length === 1 ? "" : "s"} loaded.`, "success");
-});
-
-byId("doctorEditPatient").addEventListener("click", async () => {
-  const patient = byId("doctorPatientId").value.trim();
-  try {
-    const profile = await api(`/api/doctor/patients/${encodeURIComponent(patient)}`);
-    openFormDialog("Edit authorized patient details", [
-      { name: "displayName", label: "Patient name", value: profile.displayName, maxLength: 120, required: true },
-      { name: "age", label: "Age", type: "number", min: 0, max: 130, value: profile.age, required: true },
-      { name: "mobileNumber", label: "Mobile number", value: profile.mobileNumber, maxLength: 30 },
-      { name: "nationalId", label: "National ID", value: profile.nationalId, maxLength: 40 }
-    ], async (values) => {
-      await api(`/api/doctor/patients/${encodeURIComponent(patient)}`, {
-        method: "PUT",
-        body: JSON.stringify({
-          displayName: values.displayName.trim(), age: Number(values.age),
-          mobileNumber: values.mobileNumber, nationalId: values.nationalId
-        })
-      });
-      notify("Patient details updated.", "success");
-      const records = await api(`/api/patients/${encodeURIComponent(patient)}/records`);
-      renderRecords(records, byId("doctorRecords"), byId("doctorRecordDetail"), patient);
-    });
-  } catch (error) { notify(error.message, "error"); }
-});
-
 handleSubmit(byId("doctorCreateRecordForm"), async () => {
   const patientIdValue = byId("doctorRecordPatientId").value.trim();
   const result = await api(`/api/patients/${encodeURIComponent(patientIdValue)}/records`, {
@@ -1468,8 +1468,7 @@ handleSubmit(byId("doctorCreateRecordForm"), async () => {
   });
   byId("doctorCreateRecordForm").reset();
   byId("doctorRecordPatientId").value = patientIdValue;
-  const records = await api(`/api/patients/${encodeURIComponent(patientIdValue)}/records`);
-  renderRecords(records, byId("doctorRecords"), byId("doctorRecordDetail"), patientIdValue);
+  await loadDoctorAllRecords();
   notify(`Clinical record #${result.id} created.`, "success");
 });
 
@@ -1495,20 +1494,6 @@ handleSubmit(byId("adminPatientLookupForm"), async () => {
   notify("Patient records loaded.", "success");
 });
 
-handleSubmit(byId("adminDoctorGrantForm"), async () => {
-  const patient = byId("adminPatientId").value.trim();
-  const grant = await api(`/api/admin/patients/${encodeURIComponent(patient)}/grants`, {
-    method: "POST",
-    body: JSON.stringify({
-      doctorEmail: byId("adminDoctorEmail").value.trim(),
-      durationHours: Number(byId("adminGrantDuration").value)
-    })
-  });
-  byId("adminDoctorGrantForm").reset();
-  await loadAdminDoctorGrants();
-  notify(`Granted ${grant.doctorEmail} access to patient #${patient} until ${formatDate(grant.expiresAt)}.`, "success");
-});
-
 handleSubmit(byId("adminCreateRecordForm"), async () => {
   const patient = byId("adminPatientId").value.trim();
   const result = await api(`/api/admin/patients/${encodeURIComponent(patient)}/records`, {
@@ -1528,6 +1513,7 @@ handleSubmit(byId("adminCreateRecordForm"), async () => {
   });
   byId("adminCreateRecordForm").reset();
   await loadAdminPatientRecords();
+  await loadAdminAllRecords();
   await loadChain();
   notify(`Record #${result.id} added to the patient profile.`, "success");
 });
@@ -1549,7 +1535,8 @@ handleSubmit(byId("doctorCreatePatientForm"), async () => {
 });
 
 byId("refreshRecords").addEventListener("click", () => loadPatientRecords().then(() => notify("Records refreshed.", "success")).catch((error) => notify(error.message, "error")));
-byId("refreshGrants").addEventListener("click", () => loadGrants().then(() => notify("Permissions refreshed.", "success")).catch((error) => notify(error.message, "error")));
+byId("refreshDoctorRecords").addEventListener("click", () => loadDoctorAllRecords().then(() => notify("All records refreshed.", "success")).catch((error) => notify(error.message, "error")));
+byId("refreshAdminAllRecords").addEventListener("click", () => loadAdminAllRecords().then(() => notify("All records refreshed.", "success")).catch((error) => notify(error.message, "error")));
 byId("refreshUsers").addEventListener("click", () => loadAdminUsers().then(() => notify("Accounts refreshed.", "success")).catch((error) => notify(error.message, "error")));
 byId("refreshChain").addEventListener("click", () => loadChain().then(() => notify("Ledger verification complete.", "success")).catch((error) => notify(error.message, "error")));
 byId("refreshPatientRequests").addEventListener("click", () => loadPatientRequests().then(() => notify("Care requests refreshed.", "success")).catch((error) => notify(error.message, "error")));
@@ -1569,15 +1556,15 @@ byId("patientHelpForm").addEventListener("submit", (event) => {
   } else if (/symptom|diagnos|medicine|medication|dose|dosage|treatment|pain|rash|fever|pregnan|medical|health/.test(question)) {
     message = "I can only help with using this portal, not medical questions. Please contact your doctor or local health service for advice about symptoms, medicines, or treatment.";
   } else if (/revoke|permission|access|grant/.test(question)) {
-    message = "Open Doctor permissions in your patient workspace, review the listed grants, and use Revoke beside an active grant. If the doctor you need is not listed, contact your clinic administrator.";
+    message = "Verified clinic doctors can review records in this shared clinic workspace. Contact your clinic administrator if you have questions about provider verification.";
   } else if (/request|message|contact|help/.test(question)) {
-    message = "Use Request care from your doctor to choose a request type, enter your doctor's registered email, and send a message. You can follow its status under Your requests.";
+    message = "Contact your clinic directly for care requests. Existing requests remain visible in the Care requests section.";
   } else if (/record|document|file|visit|history/.test(question)) {
-    message = "Your available record summaries appear under My medical records in Profile details. Select a record to see its available details or documents.";
+    message = "Your records appear under Medical records. Choose Download record to save the complete document.";
   } else if (/password|account|profile|email|name/.test(question)) {
     message = "For account changes, use the account security section to submit a password request, or contact your clinic administrator for profile help.";
   } else {
-    message = "I can help with portal navigation, account access, records, permissions, and care requests. Please contact your clinic for anything else.";
+    message = "I can help with portal navigation, account access, records, and care requests. Please contact your clinic for anything else.";
   }
   answer.textContent = message;
   answer.hidden = false;
@@ -1587,28 +1574,54 @@ function showAuthPanel(panel, portal = "") {
   document.body.classList.remove("home-view");
   document.body.classList.add("auth-view");
   byId("homeDashboard").hidden = true;
+  byId("workspace").hidden = true;
   byId("authPanel").hidden = false;
+  byId("navAbout").hidden = true;
+  byId("navExplore").hidden = false;
+  byId("navDashboard").hidden = true;
   byId("signinPanel").hidden = panel !== "signin";
   byId("signupPanel").hidden = panel !== "signup";
   state.expectedRole = panel === "signin"
     ? ({ Patient: "PATIENT", Doctor: "DOCTOR", Administrator: "ADMIN" }[portal] || "")
     : "";
-  byId("adminSigninHint").hidden = portal !== "Administrator";
+  byId("adminSigninHint").hidden = state.expectedRole !== "ADMIN";
   if (panel === "signin") {
     byId("signinHeading").textContent = portal ? `${portal} sign in` : "Sign in";
     byId("signinIntro").textContent = portal
       ? `Sign in with your registered ${portal.toLowerCase()} account. Access is based on your verified role.`
       : "Use your registered email and password. Your account role determines your access.";
     byId("loginSubmit").textContent = portal ? `Continue to ${portal} portal` : "Sign in to your account";
+  } else {
+    byId("registerRole").value = "PATIENT";
+    updateSignupFields();
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function updateSignupFields() {
+  const patient = byId("registerRole").value === "PATIENT";
+  byId("patientSignupFields").hidden = !patient;
+  byId("doctorSignupFields").hidden = patient;
+  byId("registerAge").required = patient;
+  byId("registerSpecialty").required = !patient;
+  byId("registerSubmit").textContent = patient ? "Create patient account" : "Create doctor account";
+  byId("signupRoleHint").textContent = patient
+    ? "Patient accounts can sign in immediately. Your profile information can be updated from your account."
+    : "Doctor accounts require administrator approval before sign-in.";
+}
+
+byId("registerRole").addEventListener("change", updateSignupFields);
+
 byId("homeSignup").addEventListener("click", () => showAuthPanel("signup"));
-byId("homeOpRegistration").addEventListener("click", () => byId("opRegistrationSection").scrollIntoView({ behavior: "smooth" }));
+byId("navAbout").addEventListener("click", () => byId("aboutHeading").scrollIntoView({ behavior: "smooth", block: "center" }));
+byId("navExplore").addEventListener("click", () => showAuthPanel("signin"));
+byId("exploreOpButton").addEventListener("click", () => byId("opRegistrationSection").scrollIntoView({ behavior: "smooth", block: "start" }));
+byId("navDashboard").addEventListener("click", () => showAuthPanel("signin"));
 byId("navSignup").addEventListener("click", () => showAuthPanel("signup"));
 byId("homeSignin").addEventListener("click", () => showAuthPanel("signin"));
 byId("navSignin").addEventListener("click", () => showAuthPanel("signin"));
+byId("signinCreateAccount").addEventListener("click", () => showAuthPanel("signup"));
+byId("signupSignin").addEventListener("click", () => showAuthPanel("signin"));
 document.querySelectorAll("[data-portal-login]").forEach((button) => {
   button.addEventListener("click", () => showAuthPanel("signin", button.dataset.portalLogin));
 });
@@ -1616,6 +1629,9 @@ byId("navHome").addEventListener("click", () => {
   byId("authPanel").hidden = true;
   byId("workspace").hidden = true;
   byId("homeDashboard").hidden = false;
+  byId("navAbout").hidden = false;
+  byId("navExplore").hidden = false;
+  byId("navDashboard").hidden = false;
   document.body.classList.remove("auth-view", "workspace-view");
   document.body.classList.add("home-view");
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1636,7 +1652,22 @@ document.querySelectorAll("[data-admin-scroll]").forEach((button) => {
   button.addEventListener("click", () => {
     if (state.role === "ADMIN") {
       const target = button.dataset.adminScroll;
-      setAdminView(target === "adminMetrics" ? "adminMetrics" : target);
+      setAdminView(target === "adminMetrics" ? "overview" : target);
+      const titles = {
+        adminMetrics: "Clinic overview",
+        adminUsersCard: "Doctor and patient accounts",
+        adminCreateAccountCard: "Create a doctor account",
+        adminRecordsCard: "Patient records",
+        adminRequestsCard: "Account requests",
+        adminOpCard: "OP registrations"
+      };
+      byId("adminDashboardTitle").textContent = titles[target] || "Clinic overview";
+      document.querySelectorAll("[data-admin-scroll]").forEach((item) => {
+        const active = item === button;
+        item.classList.toggle("is-active", active);
+        if (active) item.setAttribute("aria-current", "page");
+        else item.removeAttribute("aria-current");
+      });
       byId(target).scrollIntoView({ behavior: "smooth", block: "start" });
     }
   });
@@ -1656,7 +1687,6 @@ function updatePatientAppointmentFields() {
   const show = byId("careRequestType").value === "APPOINTMENT";
   byId("patientAppointmentFields").hidden = !show;
   byId("patientRequestedDate").required = show;
-  byId("patientDoctorConsent").required = show;
 }
 
 const minAppointmentDate = new Date().toISOString().slice(0, 10);

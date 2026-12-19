@@ -765,3 +765,393 @@ body.workspace-view #adminSpace .admin-user-panel .button-secondary {
 body.workspace-view #patientSpace .role-main button:not(.button-secondary):not(.button-quiet):not(.button-danger) { background: linear-gradient(135deg, #9250df, #6035ad); }
 body.workspace-view #doctorSpace .role-main button:not(.button-secondary):not(.button-quiet):not(.button-danger) { background: linear-gradient(135deg, #287f87, #1c626c); }
 @media (max-width: 760px) { .admin-account-tabs { width: 100%; } .admin-account-tabs button { flex: 1; min-width: 0; } }
+
+/* Documentation portal treatment for the public landing page. */
+body:not(.workspace-view):not(.auth-view) { color: #24364b; background: #f4f6f9; }
+body:not(.workspace-view):not(.auth-view) .site-header {
+  min-height: 68px; padding-inline: max(24px, calc((100vw - 1220px) / 2));
+  color: #192c45; border-bottom: 1px solid #dce3ec; background: #fff; box-shadow: none;
+}
+body:not(.workspace-view):not(.auth-view) .brand-mark { border: 0; border-radius: 9px; color: #fff; background: #0875c9; box-shadow: none; }
+body:not(.workspace-view):not(.auth-view) .brand small { color: #617087; }
+body:not(.workspace-view):not(.auth-view) .header-nav button { border-radius: 6px; }
+body:not(.workspace-view):not(.auth-view) .shell { max-width: 1220px; padding-top: 28px; }
+body:not(.workspace-view):not(.auth-view) .home-dashboard { display: block; }
+body:not(.workspace-view):not(.auth-view) .hero {
+  position: relative; align-items: stretch; gap: clamp(30px, 6vw, 84px); margin-bottom: 26px;
+  padding: clamp(30px, 5vw, 58px); border: 1px solid #d8e4f0; border-radius: 8px;
+  background: linear-gradient(112deg, #fff 0%, #f5f9fd 68%, #eaf4fc 100%); box-shadow: 0 3px 14px rgb(28 53 82 / 5%);
+}
+body:not(.workspace-view):not(.auth-view) .hero-content { flex: 1 1 58%; align-self: center; }
+body:not(.workspace-view):not(.auth-view) .hero .eyebrow { color: #0875c9; }
+body:not(.workspace-view):not(.auth-view) .hero h1 { max-width: 640px; color: #192c45; font-size: clamp(2.2rem, 4.3vw, 3.6rem); letter-spacing: -.04em; }
+body:not(.workspace-view):not(.auth-view) .hero h1 span { color: #0875c9; }
+body:not(.workspace-view):not(.auth-view) .hero-copy { color: #52657d; }
+body:not(.workspace-view):not(.auth-view) .hero-aside { flex: 0 1 360px; align-self: center; padding: 22px; border: 1px solid #dbe5ef; border-radius: 8px; background: #fff; }
+body:not(.workspace-view):not(.auth-view) .care-flow li > span { color: #0875c9; background: #eaf4fc; }
+body:not(.workspace-view):not(.auth-view) .home-actions { gap: 10px; margin-top: 25px; }
+body:not(.workspace-view):not(.auth-view) .home-actions button { min-height: 42px; border-radius: 5px; background: #0875c9; box-shadow: none; }
+body:not(.workspace-view):not(.auth-view) .home-actions .button-secondary { border-color: #a9c9e5; color: #075e9f; background: #fff; }
+body:not(.workspace-view):not(.auth-view) .home-features { gap: 14px; margin: 0 0 42px; }
+body:not(.workspace-view):not(.auth-view) .home-features article,
+body:not(.workspace-view):not(.auth-view) .portal-card { border: 1px solid #dce3ec; border-radius: 7px; background: #fff; box-shadow: 0 2px 8px rgb(28 53 82 / 4%); }
+body:not(.workspace-view):not(.auth-view) .home-features article > span,
+body:not(.workspace-view):not(.auth-view) .portal-icon { color: #0875c9; background: #eaf4fc; }
+body:not(.workspace-view):not(.auth-view) .portal-heading { align-items: end; padding-bottom: 17px; border-bottom: 1px solid #dce3ec; }
+body:not(.workspace-view):not(.auth-view) .portal-heading .eyebrow { color: #0875c9; }
+body:not(.workspace-view):not(.auth-view) .portal-heading h2 { color: #192c45; }
+body:not(.workspace-view):not(.auth-view) .portal-card .eyebrow { color: #0875c9; }
+body:not(.workspace-view):not(.auth-view) .portal-card button,
+body:not(.workspace-view):not(.auth-view) .admin-signin-button { border-radius: 5px; }
+body:not(.workspace-view):not(.auth-view) .op-registration-section { border-radius: 8px; background: #fff; border-color: #dce3ec; box-shadow: 0 3px 14px rgb(28 53 82 / 5%); }
+body:not(.workspace-view):not(.auth-view) .op-registration-section .portal-heading h2,
+body:not(.workspace-view):not(.auth-view) .op-registration-section .portal-heading .muted { color: #24364b; }
+body:not(.workspace-view):not(.auth-view) .op-registration-form label { color: #284458; }
+body:not(.workspace-view):not(.auth-view) .op-registration-form input,
+body:not(.workspace-view):not(.auth-view) .op-registration-form select,
+body:not(.workspace-view):not(.auth-view) .op-registration-form textarea { border-color: #cbd6e2; color: #24364b; background: #fff; }
+@media (max-width: 760px) {
+  body:not(.workspace-view):not(.auth-view) .hero { flex-direction: column; gap: 26px; }
+  body:not(.workspace-view):not(.auth-view) .hero-aside { flex-basis: auto; width: 100%; }
+}
+
+/* Health focused public home sections and medical iconography. */
+body:not(.workspace-view):not(.auth-view) { background: linear-gradient(180deg, #edf8f6 0, #f5f8fb 34rem, #f5f8fb 100%); }
+body:not(.workspace-view):not(.auth-view) .hero {
+  border-color: #cfe5e2;
+  background: radial-gradient(ellipse at 90% 15%, rgb(111 203 185 / 18%), transparent 24rem), linear-gradient(115deg, #fff 0%, #f3fbf9 68%, #e8f6f3 100%);
+}
+body:not(.workspace-view):not(.auth-view) .hero .eyebrow,
+body:not(.workspace-view):not(.auth-view) .portal-heading .eyebrow,
+body:not(.workspace-view):not(.auth-view) .portal-card .eyebrow { color: #087e78; }
+body:not(.workspace-view):not(.auth-view) .hero h1 span { color: #087e78; }
+body:not(.workspace-view):not(.auth-view) .brand-mark { background: linear-gradient(145deg, #1aa99b, #087e78); }
+body:not(.workspace-view):not(.auth-view) .home-actions button { background: linear-gradient(135deg, #118d83, #08736d); }
+body:not(.workspace-view):not(.auth-view) .home-actions .button-secondary { border-color: #b7dcd5; color: #08736d; background: #fff; }
+.medical-icon { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; border-radius: 12px; color: #087e78; background: #e6f5f1; }
+.medical-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+body:not(.workspace-view):not(.auth-view) .home-features article > .medical-icon,
+body:not(.workspace-view):not(.auth-view) .portal-icon.medical-icon { color: #087e78; background: #e6f5f1; }
+.about-section { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; margin: 0 0 42px; padding: clamp(22px, 4vw, 36px); border: 1px solid #cfe5e2; border-radius: 8px; background: linear-gradient(120deg, #e8f6f3, #f5fbfa 70%, #fff); }
+.about-icon { width: 56px; height: 56px; border-radius: 16px; }
+.about-icon svg { width: 30px; height: 30px; }
+.about-section .eyebrow { margin-bottom: 8px; color: #087e78; }
+.about-section h2 { color: #19384a; }
+.about-section p:last-child { max-width: 850px; margin-bottom: 0; color: #526b77; font-size: .96rem; line-height: 1.75; }
+.explore-section { margin: 0 0 38px; }
+.explore-section .portal-heading { margin-bottom: 18px; }
+.explore-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.explore-card { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; padding: 22px; border: 1px solid #d7e5e8; border-radius: 8px; background: #fff; box-shadow: 0 4px 14px rgb(29 75 84 / 5%); }
+.explore-card h3 { margin: 15px 0 7px; color: #19384a; }
+.explore-card p { flex: 1; color: #5b7180; font-size: .88rem; line-height: 1.6; }
+.explore-card button { margin-top: 8px; border-radius: 5px; }
+body:not(.workspace-view):not(.auth-view) .explore-card button { border-color: #b7dcd5; color: #08736d; background: #f2faf8; }
+@media (max-width: 760px) {
+  .explore-grid { grid-template-columns: 1fr; }
+  .about-section { grid-template-columns: 1fr; }
+}
+
+/* Full width role dashboards with stronger contrast and clear record actions. */
+body.workspace-view .shell { width: 100%; max-width: none; padding: 18px clamp(14px, 2.4vw, 36px) 36px; }
+body.workspace-view .workspace-heading { display: none; }
+body.workspace-view #patientSpace,
+body.workspace-view #doctorSpace,
+body.workspace-view #adminSpace { width: 100%; min-height: calc(100vh - 110px); }
+body.workspace-view .role-main,
+body.workspace-view .admin-main { min-width: 0; align-content: start; }
+body.workspace-view .role-space .muted,
+body.workspace-view #ledgerSection .muted,
+body.workspace-view .workspace-sidebar small { color: #596477 !important; opacity: 1; }
+body.workspace-view .workspace-sidebar small { color: #d9d0e5 !important; }
+body.workspace-view .metric-card small { color: #626b7b; opacity: 1; }
+body.workspace-view .metric-card > span { color: #6b5a7f; }
+body.workspace-view .record-content { color: #334155; opacity: 1; }
+body.workspace-view .list-row { border-color: #e1d8ed; background: #fff; }
+body.workspace-view .list-row .muted { color: #596477 !important; }
+.button-danger { border: 1px solid #f0c7c4; color: #9b3732; background: #fff3f2; box-shadow: none; }
+.button-danger:hover, .button-danger:focus-visible { border-color: #dfaaa5; background: #ffe7e5; }
+body:not(.workspace-view):not(.auth-view) .header-nav button:focus-visible,
+body:not(.workspace-view):not(.auth-view) button:focus-visible { outline: 3px solid rgb(8 126 120 / 28%); outline-offset: 2px; }
+@media (max-width: 760px) {
+  body.workspace-view .shell { padding-inline: 10px; }
+  body.workspace-view #patientSpace,
+  body.workspace-view #doctorSpace,
+  body.workspace-view #adminSpace { padding: 12px; }
+}
+body.home-view .site-header { color: #19384a; border-color: #d4e5e2; background: #fff; box-shadow: 0 2px 10px rgb(25 56 74 / 5%); }
+body.home-view .brand small { color: #596b78; }
+body.home-view .header-nav .button-quiet { border-color: #d8e5e5; color: #315264; }
+body.home-view .header-nav button:not(.button-quiet) { color: #fff; background: #087e78; }
+body.home-view .home-dashboard .hero { min-height: 0; border-color: #cfe5e2; border-radius: 8px; background: radial-gradient(ellipse at 90% 15%, rgb(111 203 185 / 18%), transparent 24rem), linear-gradient(115deg, #fff, #f3fbf9 68%, #e8f6f3); box-shadow: 0 4px 16px rgb(25 56 74 / 7%); }
+body.home-view .hero .eyebrow, body.home-view .portal-heading .eyebrow, body.home-view .portal-card .eyebrow { color: #087e78; }
+body.home-view .hero h1 { color: #19384a; }
+body.home-view .hero h1 span { color: #087e78; background: none; -webkit-text-fill-color: currentColor; }
+body.home-view .hero-copy { color: #4f6875; }
+body.home-view .home-actions button { border-color: #087e78; color: #fff; background: linear-gradient(135deg, #118d83, #08736d); box-shadow: none; }
+body.home-view .home-actions .button-secondary { border-color: #b7dcd5; color: #08736d; background: #fff; }
+body.home-view .hero-aside,
+body.home-view .home-features article,
+body.home-view .portal-card,
+body.home-view .admin-entry { border-color: #d5e5e4; color: #284458; border-radius: 7px; background: #fff; box-shadow: 0 3px 12px rgb(29 75 84 / 5%); }
+body.home-view .hero-aside strong,
+body.home-view .home-features strong,
+body.home-view .portal-card h3,
+body.home-view .care-flow strong { color: #19384a; }
+body.home-view .hero-aside p:last-child,
+body.home-view .home-features p,
+body.home-view .portal-card > p:not(.eyebrow),
+body.home-view .care-flow p,
+body.home-view .portal-heading .muted,
+body.home-view .portal-note,
+body.home-view .admin-entry .muted { color: #536a77; }
+body.home-view .portal-heading h2 { color: #19384a; }
+body.home-view .care-flow li > span,
+body.home-view .home-features article > span,
+body.home-view .portal-icon { color: #087e78; background: #e6f5f1; }
+body.home-view .portal-login, body.home-view .admin-entry button { border-color: #b7dcd5; color: #08736d; background: #f2faf8; }
+body.home-view .explore-card p { color: #536a77; }
+body.home-view .about-section p:last-child { color: #4f6875; }
+body.auth-view { min-height: 100vh; background: radial-gradient(ellipse at 16% 18%, rgb(153 101 225 / 25%), transparent 30rem), linear-gradient(135deg, #130d1e, #241431 55%, #35204c); }
+body.auth-view .site-header { color: #f6efff; border-color: rgb(255 255 255 / 10%); background: linear-gradient(120deg, #100b1b, #1c1230 70%, #321b4c); }
+body.auth-view .brand-mark { border-color: rgb(229 204 255 / 35%); color: #fff; background: linear-gradient(145deg, #b165ff, #7438d0); }
+body.auth-view .brand small { color: #c9bbd8; }
+body.auth-view .shell { max-width: 1120px; padding-top: clamp(36px, 8vh, 90px); }
+body.auth-view .auth-layout { grid-template-columns: minmax(0, 560px); justify-content: center; }
+body.auth-view .auth-card { padding: clamp(26px, 5vw, 42px); border: 1px solid #e6dcf2; border-radius: 16px; background: linear-gradient(150deg, #fff, #fcfaff); box-shadow: 0 24px 70px rgb(8 5 15 / 32%); }
+body.auth-view .auth-card::before { height: 5px; background: linear-gradient(90deg, #c58cff, #8547cf, #5d35a0); }
+body.auth-view .auth-card .eyebrow { color: #7542ae; }
+body.auth-view .auth-card h2 { color: #28193d; }
+body.auth-view .auth-card .muted,
+body.auth-view .auth-card .hint,
+body.auth-view .auth-card .contact-validation-note { color: #5d6372; }
+body.auth-view .auth-card input,
+body.auth-view .auth-card select,
+body.auth-view .auth-card textarea { border-color: #d7cce6; border-radius: 8px; color: #2c2040; background: #fff; }
+body.auth-view .auth-card input:focus,
+body.auth-view .auth-card select:focus,
+body.auth-view .auth-card textarea:focus { border-color: #9250df; box-shadow: 0 0 0 4px rgb(146 80 223 / 14%); }
+body.auth-view .auth-card button[type="submit"] { border-radius: 7px; background: linear-gradient(135deg, #9250df, #6035ad); box-shadow: 0 8px 18px rgb(93 51 150 / 18%); }
+body.auth-view .auth-card .button-secondary { border-color: #ded0f0; color: #5b367f; background: #f4edfc; box-shadow: none; }
+body.auth-view .password-toggle { border-color: #ded0f0; color: #5b367f; background: #f4edfc; }
+@media (max-width: 680px) {
+  body.auth-view .shell { padding: 28px 14px; }
+  body.auth-view .auth-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Keep sign-in and profile creation in the same clinic palette as the home page. */
+body.auth-view {
+  color: #24364b;
+  background: radial-gradient(ellipse at 88% 10%, rgb(111 203 185 / 20%), transparent 28rem), linear-gradient(180deg, #edf8f6, #f5f8fb 36rem);
+}
+body.auth-view .site-header { color: #19384a; border-color: #d4e5e2; background: #fff; box-shadow: 0 2px 10px rgb(25 56 74 / 5%); }
+body.auth-view .brand-mark { border: 0; color: #fff; background: linear-gradient(145deg, #1aa99b, #087e78); }
+body.auth-view .brand small { color: #596b78; }
+body.auth-view .header-nav .button-quiet { border-color: #d8e5e5; color: #315264; background: #fff; }
+body.auth-view .header-nav button:not(.button-quiet) { color: #fff; background: linear-gradient(135deg, #118d83, #08736d); }
+body.auth-view .auth-card { border-color: #cfe5e2; border-radius: 9px; color: #24364b; background: #fff; box-shadow: 0 12px 36px rgb(25 56 74 / 10%); }
+body.auth-view .auth-card::before { background: linear-gradient(90deg, #48bcae, #087e78); }
+body.auth-view .auth-card .eyebrow { color: #087e78; }
+body.auth-view .auth-card h2, body.auth-view .auth-card label { color: #19384a; }
+body.auth-view .auth-card .muted, body.auth-view .auth-card .hint, body.auth-view .contact-validation-note { color: #536a77; }
+body.auth-view .auth-card input, body.auth-view .auth-card select, body.auth-view .auth-card textarea { border-color: #cbd6e2; border-radius: 6px; color: #24364b; background: #fff; }
+body.auth-view .auth-card input:focus, body.auth-view .auth-card select:focus, body.auth-view .auth-card textarea:focus { border-color: #087e78; box-shadow: 0 0 0 4px rgb(8 126 120 / 12%); }
+body.auth-view .auth-card form > button, body.auth-view .auth-card button[type="submit"] { color: #fff; background: linear-gradient(135deg, #118d83, #08736d); box-shadow: none; }
+body.auth-view .auth-card .button-secondary, body.auth-view .password-toggle { border-color: #b7dcd5; color: #08736d; background: #f2faf8; box-shadow: none; }
+
+/* Keep the explorer and clinic forms on one page and make clinical data readable. */
+body.home-view .explore-op-section > .portal-heading,
+body.home-view .explore-op-section > .portal-grid,
+body.home-view .explore-op-section > .portal-note,
+body.home-view .explore-op-section > .admin-entry { display: none !important; }
+body.home-view #opRegistrationSection { scroll-margin-top: 90px; }
+body.auth-view .auth-card input,
+body.auth-view .auth-card select,
+body.auth-view .auth-card textarea { color: #24364b !important; background-color: #fff !important; }
+body.auth-view .auth-card input::placeholder,
+body.auth-view .auth-card textarea::placeholder { color: #788895; }
+body.workspace-view { background: radial-gradient(ellipse at 8% 4%, rgb(104 190 174 / 12%), transparent 26rem), #f2f8f6; }
+body.workspace-view #adminSpace .admin-main { grid-template-columns: minmax(0, 1fr); }
+body.workspace-view #adminSpace .admin-main > .card,
+body.workspace-view #adminSpace .admin-main > .section-heading,
+body.workspace-view #adminSpace .admin-main > .admin-metrics { width: 100%; grid-column: 1 / -1; }
+body.workspace-view #adminSpace .admin-main > .card { border-color: #d1e6df; background: linear-gradient(145deg, #fff, #f5fbf8); }
+body.workspace-view #ledgerSection { width: 100%; margin-top: 20px; }
+body.workspace-view #ledgerSection .card { width: 100%; border-color: #d1e6df; background: #fff; }
+body.workspace-view #patientSpace .role-main,
+body.workspace-view #doctorSpace .role-main { grid-template-columns: minmax(0, 1fr); }
+.record-list-card,
+.op-registration-card { align-items: stretch; padding: 18px; border: 1px solid #dce9e6 !important; border-radius: 10px; background: #fff !important; }
+.record-list-card > div { flex: 1 1 auto; }
+.op-registration-card > div { width: 100%; }
+.record-detail-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin-top: 12px; }
+.record-detail-field { display: grid; align-content: start; gap: 5px; min-width: 0; padding: 12px; border: 1px solid #e0ece9; border-radius: 8px; background: #f8fbfa; }
+.record-detail-field > span { color: #667b83; font-size: .76rem; font-weight: 650; }
+.record-detail-field > strong { color: #263f4d; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .88rem; font-weight: 550; }
+.record-detail-field { min-height: 64px; }
+.record-form-detail > .record-content { display: none; }
+@media (max-width: 680px) {
+  .record-detail-fields { grid-template-columns: minmax(0, 1fr); }
+  .record-list-card, .op-registration-card { align-items: stretch; }
+}
+
+/* Role dashboards use the same calm clinic palette and fill the available page. */
+body.workspace-view .shell { width: min(100%, 1560px); max-width: none; padding: 28px clamp(18px, 3vw, 48px) 48px; }
+body.workspace-view .workspace-heading { min-height: 112px; margin-top: 0; border-radius: 18px; }
+body.workspace-view #patientSpace,
+body.workspace-view #doctorSpace,
+body.workspace-view #adminSpace { min-height: calc(100vh - 190px); }
+body.workspace-view #patientSpace .workspace-sidebar,
+body.workspace-view #doctorSpace .workspace-sidebar,
+body.workspace-view #adminSpace .admin-workspace-sidebar { position: sticky; top: 20px; min-height: calc(100vh - 230px); border-radius: 16px; }
+body.workspace-view #patientSpace .role-main,
+body.workspace-view #doctorSpace .role-main,
+body.workspace-view #adminSpace .admin-main { gap: 18px; align-content: start; }
+body.workspace-view #adminSpace .admin-main > .section-heading { margin: 0; padding: 22px 24px; border: 1px solid #d1e6df; border-radius: 16px; background: linear-gradient(110deg, #e8f5f1, #f7fbfa); }
+body.workspace-view #adminSpace .admin-main > .section-heading h2 { font-size: 1.55rem; }
+body.workspace-view #adminSpace .admin-main > .card { margin: 0; border-radius: 16px; }
+body.workspace-view #patientSpace .workspace-sidebar,
+body.workspace-view #doctorSpace .workspace-sidebar,
+body.workspace-view #adminSpace .admin-workspace-sidebar { border-color: #cfe3df; background: linear-gradient(170deg, #fff, #edf7f4); box-shadow: 0 14px 36px rgb(25 80 73 / 8%); }
+body.workspace-view #patientSpace .role-main button,
+body.workspace-view #doctorSpace .role-main button,
+body.workspace-view #adminSpace .admin-main button { min-height: 38px; padding: 8px 13px; border-radius: 9px; background: linear-gradient(135deg, #168b80, #08736d); box-shadow: 0 5px 12px rgb(8 115 109 / 12%); font-size: .84rem; }
+body.workspace-view #patientSpace .role-main .button-secondary,
+body.workspace-view #doctorSpace .role-main .button-secondary,
+body.workspace-view #adminSpace .admin-main .button-secondary { border: 1px solid #b7dcd5; color: #08736d; background: #f0f9f6; box-shadow: none; }
+body.workspace-view #patientSpace .role-main .button-danger,
+body.workspace-view #doctorSpace .role-main .button-danger,
+body.workspace-view #adminSpace .admin-main .button-danger { border: 1px solid #f1cfcb; color: #923f37; background: #fff0ed; box-shadow: none; }
+.op-registration-card button { min-height: 32px !important; padding: 6px 10px !important; font-size: .76rem !important; }
+.auth-switch { margin: 18px 0 0; color: #536a77; font-size: .88rem; text-align: center; }
+.text-button { min-height: 0; margin: 0; padding: 2px 4px; color: #087e78; background: transparent; box-shadow: none; font-size: inherit; font-weight: 750; text-decoration: underline; }
+.text-button:hover { color: #075c58; background: transparent; box-shadow: none; }
+body.auth-view #authPanel { grid-template-columns: minmax(0, 520px); min-height: calc(100vh - 150px); }
+body.auth-view .auth-card { padding: clamp(26px, 4vw, 42px); border-radius: 18px; }
+@media (max-width: 760px) {
+  body.workspace-view .shell { padding: 18px 14px 32px; }
+  body.workspace-view #patientSpace .workspace-sidebar,
+  body.workspace-view #doctorSpace .workspace-sidebar,
+  body.workspace-view #adminSpace .admin-workspace-sidebar { position: static; min-height: 0; }
+}
+
+/* Remove the leftover violet workspace overrides and carry the home teal through the whole dashboard. */
+body.workspace-view { color: #19384a; background: radial-gradient(ellipse at 8% 5%, rgb(26 169 155 / 18%), transparent 28rem), radial-gradient(ellipse at 94% 18%, rgb(27 125 163 / 12%), transparent 30rem), linear-gradient(145deg, #e8f5f3, #f3f8fc 58%, #e5f1f7); }
+body.workspace-view .site-header { color: #fff; border-color: #075f65; background: linear-gradient(115deg, #087e78, #075c70 70%, #164e72); }
+body.workspace-view .brand-mark { border-color: rgb(255 255 255 / 40%); color: #075c58; background: linear-gradient(145deg, #d2fff1, #76dfc9); }
+body.workspace-view .brand small { color: #c5e8e5; }
+body.workspace-view .workspace-heading { border-color: #a6d9d0; background: linear-gradient(110deg, #c8eee5, #def3f5); box-shadow: 0 14px 36px rgb(8 126 120 / 13%); }
+body.workspace-view .workspace-heading h2,
+body.workspace-view .role-space h2,
+body.workspace-view .role-space h3,
+body.workspace-view #profilePanel h3,
+body.workspace-view .ledger-section h2 { color: #123e50; }
+body.workspace-view .workspace-heading .eyebrow,
+body.workspace-view .role-space .eyebrow,
+body.workspace-view .ledger-section .eyebrow { color: #087e78; }
+body.workspace-view .role-space .card,
+body.workspace-view #profilePanel,
+body.workspace-view .ledger-section .card,
+body.workspace-view #adminSpace .admin-main > .card { border-color: #b8ddd6; background: linear-gradient(145deg, #fff, #effaf7); box-shadow: 0 12px 30px rgb(8 87 92 / 9%); }
+body.workspace-view .metric-card { border-color: #9ed6cc; background: linear-gradient(145deg, #fff, #e1f5ef); box-shadow: 0 8px 20px rgb(8 126 120 / 9%); }
+body.workspace-view .metric-card-accent { border-color: #69c5b2; background: linear-gradient(145deg, #d9f5eb, #c2eae4); }
+body.workspace-view .metric-card > span { color: #08736d; }
+body.workspace-view .metric-card strong { color: #123e50; }
+body.workspace-view .metric-card small,
+body.workspace-view .role-space .muted,
+body.workspace-view #ledgerSection .muted { color: #466575 !important; }
+body.workspace-view .list-row,
+body.workspace-view .record-list-card,
+body.workspace-view .op-registration-card { border-color: #c6e2dc !important; background: #fbfffe !important; }
+body.workspace-view .record-detail-field { border-color: #c3e0da; background: #edf8f5; }
+body.workspace-view .record-detail-field > span { color: #3d6d75; }
+body.workspace-view .workspace-sidebar,
+body.workspace-view .admin-workspace-sidebar { border-color: #91ccc1; background: linear-gradient(175deg, #d9f1eb, #c8e8e5); box-shadow: 0 14px 32px rgb(8 87 92 / 12%); }
+body.workspace-view .sidebar-label { color: #08736d; }
+body.workspace-view .sidebar-account { border-color: #a7d5cc; background: rgb(255 255 255 / 75%); }
+body.workspace-view .workspace-sidebar small { color: #466575 !important; }
+body.workspace-view .workspace-sidebar > button,
+body.workspace-view .admin-workspace-sidebar > button { color: #245367; }
+body.workspace-view .workspace-sidebar > button:hover,
+body.workspace-view .workspace-sidebar > button:focus-visible,
+body.workspace-view .workspace-sidebar > button.is-active,
+body.workspace-view .admin-workspace-sidebar > button:hover,
+body.workspace-view .admin-workspace-sidebar > button:focus-visible { color: #fff; background: linear-gradient(135deg, #138f83, #086b78); box-shadow: inset 4px 0 #a8f0d6; }
+body.workspace-view #patientSpace .role-main button,
+body.workspace-view #doctorSpace .role-main button,
+body.workspace-view #adminSpace .admin-main button,
+body.workspace-view #profilePanel button,
+body.workspace-view .ledger-section button { color: #fff; background: linear-gradient(135deg, #159c8c, #087e78 65%, #08667a); box-shadow: 0 6px 14px rgb(8 126 120 / 20%); }
+body.workspace-view #patientSpace .role-main .button-secondary,
+body.workspace-view #doctorSpace .role-main .button-secondary,
+body.workspace-view #adminSpace .admin-main .button-secondary,
+body.workspace-view #profilePanel .button-secondary,
+body.workspace-view .ledger-section .button-secondary { border-color: #8ecfc2; color: #086b68; background: #dff4ee; box-shadow: none; }
+body.workspace-view #patientSpace .role-main .button-danger,
+body.workspace-view #doctorSpace .role-main .button-danger,
+body.workspace-view #adminSpace .admin-main .button-danger { border-color: #e7b1a8; color: #913d35; background: #fff0ed; box-shadow: none; }
+body.workspace-view #patientSpace .workspace-sidebar > button,
+body.workspace-view #doctorSpace .workspace-sidebar > button,
+body.workspace-view #adminSpace .admin-workspace-sidebar > button { border: 1px solid transparent; color: #174b5b !important; background: transparent !important; box-shadow: none !important; text-align: left; }
+body.workspace-view #patientSpace .workspace-sidebar > button:hover,
+body.workspace-view #patientSpace .workspace-sidebar > button:focus-visible,
+body.workspace-view #patientSpace .workspace-sidebar > button.is-active,
+body.workspace-view #doctorSpace .workspace-sidebar > button:hover,
+body.workspace-view #doctorSpace .workspace-sidebar > button:focus-visible,
+body.workspace-view #doctorSpace .workspace-sidebar > button.is-active,
+body.workspace-view #adminSpace .admin-workspace-sidebar > button:hover,
+body.workspace-view #adminSpace .admin-workspace-sidebar > button:focus-visible,
+body.workspace-view #adminSpace .admin-workspace-sidebar > button.is-active { border-color: #82c9bd; color: #fff !important; background: linear-gradient(110deg, #087e78, #08667a) !important; box-shadow: inset 4px 0 #b6f1dc, 0 5px 12px rgb(8 87 92 / 16%) !important; }
+body.workspace-view #adminSpace .admin-workspace-sidebar .sidebar-label,
+body.workspace-view #patientSpace .workspace-sidebar .sidebar-label,
+body.workspace-view #doctorSpace .workspace-sidebar .sidebar-label { color: #075f65 !important; }
+body.workspace-view #adminSpace .admin-workspace-sidebar .sidebar-account,
+body.workspace-view #patientSpace .workspace-sidebar .sidebar-account,
+body.workspace-view #doctorSpace .workspace-sidebar .sidebar-account { border-color: #9bcfc5; color: #174b5b; background: #f5fffc; }
+body.workspace-view #adminSpace .admin-workspace-sidebar .sidebar-account small,
+body.workspace-view #patientSpace .workspace-sidebar .sidebar-account small,
+body.workspace-view #doctorSpace .workspace-sidebar .sidebar-account small { color: #466575 !important; }
+body.workspace-view #adminSpace .admin-workspace-sidebar .sidebar-account strong,
+body.workspace-view #patientSpace .workspace-sidebar .sidebar-account strong,
+body.workspace-view #doctorSpace .workspace-sidebar .sidebar-account strong { color: #123e50 !important; }
+body.workspace-view .admin-workspace-sidebar > button:focus-visible,
+body.workspace-view .workspace-sidebar > button:focus-visible { outline: 3px solid #168b80; outline-offset: 2px; }
+body.auth-view #registerRole { border-color: #89cfc1; color: #173b50 !important; background: #e9f8f4 !important; font-weight: 700; }
+body.auth-view .auth-card form > label { margin-top: 15px; }
+body.auth-view #patientSignupFields,
+body.auth-view #doctorSignupFields { margin-top: 8px; }
+
+/* Full page sign-in inspired by the supplied reference, using the clinic home colors. */
+body.auth-view { min-height: 100vh; color: #173b50; background: radial-gradient(ellipse at 12% 12%, rgb(33 177 162 / 22%), transparent 32rem), radial-gradient(ellipse at 86% 80%, rgb(38 126 173 / 15%), transparent 34rem), linear-gradient(135deg, #e5f5f2, #f3f8fb 55%, #dceef1); }
+body.auth-view .site-header { color: #fff; border-color: #075f65; background: linear-gradient(115deg, #087e78, #075c70 70%, #164e72); }
+body.auth-view .brand-mark { border: 1px solid rgb(255 255 255 / 42%); color: #075c58; background: linear-gradient(145deg, #d2fff1, #76dfc9); }
+body.auth-view .brand small { color: #c5e8e5; }
+body.auth-view .header-nav .button-quiet { border-color: rgb(255 255 255 / 35%); color: #fff; background: rgb(255 255 255 / 8%); }
+body.auth-view .header-nav button:not(.button-quiet) { color: #fff; background: linear-gradient(135deg, #159c8c, #08667a); }
+body.auth-view .shell { width: min(100%, 1480px); max-width: none; min-height: calc(100vh - 80px); padding: clamp(24px, 4vh, 48px) clamp(18px, 5vw, 76px); }
+body.auth-view #authPanel { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(390px, 520px); align-items: center; justify-content: stretch; gap: clamp(28px, 6vw, 100px); min-height: calc(100vh - 160px); }
+body.auth-view #authPanel::before { content: none; }
+body.auth-view .auth-visual { display: flex; min-height: min(650px, 74vh); flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(32px, 6vw, 80px); overflow: hidden; border: 1px solid #a6d9d0; border-radius: 28px; color: #173b50; background: radial-gradient(circle at 78% 18%, rgb(22 156 140 / 26%), transparent 17rem), radial-gradient(circle at 8% 95%, rgb(38 126 173 / 15%), transparent 22rem), linear-gradient(145deg, #fff, #d7f0eb 58%, #e0f0f7); background-size: 150% 150%; box-shadow: 0 28px 70px rgb(13 86 92 / 14%); animation: clinic-signin-glow 9s ease-in-out infinite alternate; }
+body.auth-view .clinical-symbol { display: grid; width: clamp(124px, 16vw, 190px); aspect-ratio: 1; place-items: center; margin: 0 0 34px; border: 1px solid rgb(8 126 120 / 20%); border-radius: 36%; color: #087e78; background: linear-gradient(145deg, rgb(255 255 255 / 94%), rgb(216 245 237 / 85%)); box-shadow: 0 22px 44px rgb(8 126 120 / 16%), inset 0 0 0 10px rgb(255 255 255 / 45%); transform: rotate(-5deg); }
+body.auth-view .clinical-symbol svg { width: 74%; height: 74%; filter: drop-shadow(0 5px 5px rgb(8 87 92 / 12%)); }
+body.auth-view .auth-visual .eyebrow { margin-bottom: 12px; color: #087e78; font-size: .78rem; }
+body.auth-view .auth-visual h2 { max-width: 650px; margin: 0 0 14px; color: #123e50; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.08; letter-spacing: -.04em; }
+body.auth-view .auth-visual > p:last-child { max-width: 560px; margin: 0; color: #466575; font-size: 1.05rem; line-height: 1.75; }
+body.auth-view .auth-card { width: 100%; border: 1px solid #b8ddd6; border-radius: 22px; color: #19384a; background: linear-gradient(145deg, #fff, #f3fbf9); box-shadow: 0 24px 64px rgb(13 86 92 / 16%); }
+body.auth-view .auth-card::before { height: 5px; background: linear-gradient(90deg, #42c8ae, #087e78, #176c98); }
+body.auth-view .auth-card .eyebrow { color: #087e78; }
+body.auth-view .auth-card h2, body.auth-view .auth-card label { color: #173b50; }
+body.auth-view .auth-card .muted, body.auth-view .auth-card .hint, body.auth-view .contact-validation-note { color: #4c6875; }
+body.auth-view .auth-card input, body.auth-view .auth-card select, body.auth-view .auth-card textarea { border-color: #b9d5d4; border-radius: 10px; color: #173b50 !important; background: #fbfefd !important; }
+body.auth-view .auth-card input:focus, body.auth-view .auth-card select:focus, body.auth-view .auth-card textarea:focus { border-color: #138f83; box-shadow: 0 0 0 4px rgb(19 143 131 / 15%); }
+body.auth-view .auth-card form > button, body.auth-view .auth-card button[type="submit"] { min-height: 48px; border-radius: 10px; color: #fff; background: linear-gradient(115deg, #159c8c, #087e78 58%, #08667a); box-shadow: 0 8px 18px rgb(8 126 120 / 20%); }
+body.auth-view .auth-card .button-secondary, body.auth-view .password-toggle { border-color: #a6d9d0; color: #086b68; background: #e4f5f0; box-shadow: none; }
+body.auth-view .auth-switch { color: #4c6875; }
+body.auth-view .text-button { color: #087e78; background: transparent; box-shadow: none; }
+@media (max-width: 900px) {
+  body.auth-view #authPanel { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 22px; }
+  body.auth-view .auth-visual { min-height: 300px; width: 100%; padding: 28px; border-radius: 20px; }
+  body.auth-view .clinical-symbol { width: 96px; margin-bottom: 20px; border-radius: 28%; }
+  body.auth-view .auth-visual h2 { font-size: 2rem; }
+  body.auth-view .auth-card { max-width: 560px; }
+}
+@keyframes clinic-signin-glow { from { background-position: 0% 15%; } to { background-position: 100% 85%; } }

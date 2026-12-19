@@ -34,7 +34,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api")
 public class CareRequestController {
     public record PatientRequestBody(@NotBlank String type, @NotBlank @Size(max = 1200) String message,
-                                     @Email String doctorEmail, Long doctorId, Boolean grantDoctorAccess,
+                                     @Email String doctorEmail, Long doctorId,
                                      @jakarta.validation.constraints.FutureOrPresent LocalDate appointmentDate) { }
     public record PasswordRequestBody(@NotBlank @Size(min = 12, max = 72) String password,
                                       @Size(max = 1200) String message) { }
@@ -108,14 +108,9 @@ public class CareRequestController {
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Verified doctor not found"));
         }
         if (type.equals("APPOINTMENT")) {
-            if (!Boolean.TRUE.equals(body.grantDoctorAccess())) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Consent to time-limited doctor access is required with an appointment request");
-            }
             if (body.appointmentDate() == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a preferred OP date");
             }
-            access.create(patientId, doctor.getEmail(), 168, edu.ehr.domain.AccessGrant.Source.PATIENT_SELECTION);
         }
         String requestMessage = type.equals("APPOINTMENT")
                 ? "Preferred OP date: " + body.appointmentDate() + ". " + body.message().trim()

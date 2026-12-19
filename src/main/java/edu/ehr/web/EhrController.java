@@ -75,7 +75,7 @@ public class EhrController {
         Long actor = actorId(authentication);
         UserAccount user = users.findById(actor).orElseThrow();
         if (user.getRole() == Role.DOCTOR && user.isVerified()) {
-            access.requireActive(patientId, actor);
+            // Verified doctors have clinic-wide record access.
         } else {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Verified doctor account is required");
         }
@@ -97,10 +97,11 @@ public class EhrController {
             return result;
         }
         if (user.getRole() == Role.ADMIN) {
-            return ehr.list(patientId).stream().map(this::summary).toList();
+            java.util.List<RecordSummary> result = ehr.list(patientId).stream().map(this::summary).toList();
+            audit.record(actor, patientId, "RECORD_LISTED", null);
+            return result;
         }
         requireVerifiedDoctor(actor);
-        access.requireActive(patientId, actor);
         java.util.List<RecordSummary> result = ehr.list(patientId).stream().map(this::summary).toList();
         audit.record(actor, patientId, "RECORD_LISTED", null);
         return result;
@@ -117,12 +118,48 @@ public class EhrController {
             return result;
         }
         if (user.getRole() == Role.ADMIN) {
-            return read(ehr.find(recordId, patientId));
+            RecordResponse result = read(ehr.find(recordId, patientId));
+            audit.record(actor, patientId, "RECORD_READ", result.contentHash());
+            return result;
         }
         requireVerifiedDoctor(actor);
-        access.requireActive(patientId, actor);
         RecordResponse result = read(ehr.find(recordId, patientId));
         audit.record(actor, patientId, "RECORD_READ", result.contentHash());
+        return result;
+    }
+
+    @GetMapping("/doctor/records")
+    public java.util.List<RecordSummary> doctorListAllRecords(Authentication authentication) {
+        Long actor = actorId(authentication);
+        requireVerifiedDoctor(actor);
+        audit.record(actor, null, "ALL_RECORDS_LISTED", null);
+        return ehr.listAll().stream().map(this::summary).toList();
+    }
+
+    @GetMapping("/admin/records")
+    public java.util.List<RecordSummary> adminListAllRecords(Authentication authentication) {
+        Long actor = actorId(authentication);
+        requireRole(actor, Role.ADMIN);
+        audit.record(actor, null, "ALL_RECORDS_LISTED", null);
+        return ehr.listAll().stream().map(this::summary).toList();
+    }
+
+    @GetMapping("/patients/{patientId}/records/{recordId}/download")
+    public RecordResponse downloadPatientRecord(@PathVariable Long patientId, @PathVariable Long recordId,
+                                                Authentication authentication) {
+        Long actor = actorId(authentication);
+        requireRole(actor, Role.PATIENT);
+        if (!actor.equals(patientId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Patients may only download their own records");
+        }
+        MedicalRecord record = ehr.find(recordId, patientId);
+        UserAccount patient = users.findById(patientId).orElseThrow();
+        RecordResponse result = new RecordResponse(record.getId(), patientId, record.getTitle(),
+                ehr.read(recordId, patientId), record.getContentHash(), record.getCreatedAt(),
+                record.getDisease(), record.getTreatmentPlan(), storage.decryptText(record.getMedicineUsedEncrypted()),
+                patient.getDisplayName(), patient.getAge(), null, null, record.getRecordType(),
+                record.getEncounterType(), record.getTreatmentDays(), record.getBillNumber(), record.getBillAmount());
+        audit.record(actor, patientId, "RECORD_DOWNLOADED", result.contentHash());
         return result;
     }
 
@@ -133,7 +170,7 @@ public class EhrController {
         Long actor = actorId(authentication);
         UserAccount user = users.findById(actor).orElseThrow();
         if (user.getRole() == Role.DOCTOR && user.isVerified()) {
-            access.requireActive(patientId, actor);
+            // Verified doctors have clinic-wide record access.
         } else if (user.getRole() != Role.ADMIN) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Doctor or administrator access is required");
         }
@@ -150,11 +187,13 @@ public class EhrController {
                              Authentication authentication) {
         Long actor = actorId(authentication);
         UserAccount user = users.findById(actor).orElseThrow();
-        if (user.getRole() != Role.ADMIN) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only administrators may delete records");
+        if (user.getRole() == Role.DOCTOR && user.isVerified()) {
+            // Verified doctors have clinic-wide record access.
+        } else if (user.getRole() != Role.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Verified doctor or administrator access is required");
         }
         ehr.delete(recordId, patientId);
-        audit.record(actor, patientId, "RECORD_DELETED", null);
+        audit.record(actor, patientId, user.getRole() == Role.ADMIN ? "ADMIN_RECORD_DELETED" : "RECORD_DELETED", null);
     }
 
     @GetMapping("/admin/patients/{patientId}/records")

@@ -88,6 +88,12 @@ public class EhrService {
     }
 
     @Transactional(readOnly = true)
+    public java.util.List<MedicalRecord> listAll() {
+        return records.findAll(org.springframework.data.domain.Sort.by(
+                org.springframework.data.domain.Sort.Direction.DESC, "createdAt"));
+    }
+
+    @Transactional(readOnly = true)
     public String read(Long recordId, Long patientId) {
         MedicalRecord record = records.findById(recordId)
                 .filter(r -> r.getPatient().getId().equals(patientId))
@@ -165,8 +171,10 @@ public class EhrService {
         }
         String category = recordType == null || recordType.isBlank()
                 ? "GENERAL" : recordType.trim().toUpperCase(java.util.Locale.ROOT);
-        if (!java.util.Set.of("GENERAL", "VISIT_NOTE", "DIAGNOSIS", "PRESCRIPTION",
-                "LAB_RESULT", "IMAGING", "DISCHARGE_SUMMARY", "OTHER").contains(category)) {
+        if (!java.util.Set.of("GENERAL", "VISIT_NOTE", "CONSULTATION_NOTE", "PROGRESS_NOTE",
+                "DIAGNOSIS", "PRESCRIPTION", "MEDICATION_LIST", "LAB_RESULT", "LAB_REPORT",
+                "IMAGING", "IMAGING_REPORT", "PROCEDURE_REPORT", "DISCHARGE_SUMMARY",
+                "REFERRAL_LETTER", "IMMUNIZATION", "OTHER").contains(category)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported medical record type");
         }
         if (treatmentDays != null && (treatmentDays < 0 || treatmentDays > 3650)) {

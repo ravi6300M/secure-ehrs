@@ -1,0 +1,50 @@
+services:
+  - type: web
+    name: secure-ehrs-demo
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: EHR_DB_HOST
+        fromDatabase:
+          name: secure-ehrs-demo-db
+          property: host
+      - key: EHR_DB_PORT
+        fromDatabase:
+          name: secure-ehrs-demo-db
+          property: port
+      - key: EHR_DB_NAME
+        fromDatabase:
+          name: secure-ehrs-demo-db
+          property: database
+      - key: EHR_DB_USERNAME
+        fromDatabase:
+          name: secure-ehrs-demo-db
+          property: user
+      - key: EHR_DB_PASSWORD
+        fromDatabase:
+          name: secure-ehrs-demo-db
+          property: password
+      - key: EHR_JWT_SECRET
+        generateValue: true
+      - key: EHR_STORAGE_KEY
+        generateValue: true
+      - key: EHR_STORAGE_DIRECTORY
+        value: /tmp/secure-ehr-data
+      - key: EHR_BOOTSTRAP_ADMIN_EMAIL
+        value: admin@secureehrs.com
+      - key: EHR_BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: secure-ehrs-demo-db
+    plan: free
+    region: singapore
+    databaseName: secure_ehr
+    user: secure_ehr_user
+    postgresMajorVersion: "17"
+    ipAllowList: []

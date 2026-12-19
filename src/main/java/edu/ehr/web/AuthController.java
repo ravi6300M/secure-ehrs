@@ -12,6 +12,9 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotNull;
 import java.nio.charset.StandardCharsets;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,7 +34,9 @@ public class AuthController {
                                   @NotBlank @Size(min = 12, max = 72) String password,
                                   @NotBlank @Size(max = 120) String displayName,
                                   @Size(max = 30) @Pattern(regexp = "^(?:\\+?[0-9][0-9 .()\\-]{6,24})?$") String mobileNumber,
-                                  Role role, DoctorSpecialty specialty) { }
+                                  @NotNull Role role, DoctorSpecialty specialty,
+                                  @Min(0) @Max(130) Integer age,
+                                  @Size(max = 40) String nationalId) { }
     public record LoginRequest(@Email @NotBlank String email, @NotBlank String password) { }
     public record AuthResponse(long userId, String role, String displayName) { }
     public record ProfileResponse(long userId, String email, String displayName, Integer age,
@@ -60,9 +65,12 @@ public class AuthController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Password must not exceed BCrypt's 72-byte limit");
         }
-        if (request.role() != Role.DOCTOR) {
+        if (request.role() != Role.DOCTOR && request.role() != Role.PATIENT) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Only doctor accounts can self-register; patient accounts must be created by a doctor");
+                    "Only patient and doctor accounts can self-register");
+        }
+        if (request.role() == Role.PATIENT && request.age() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Age is required for patient accounts");
         }
         String email = request.email().trim().toLowerCase(java.util.Locale.ROOT);
         if (users.existsByEmailIgnoreCase(email)) {
@@ -71,8 +79,15 @@ public class AuthController {
         UserAccount user = users.save(new UserAccount(email, passwords.encode(request.password()),
                 request.displayName().trim(), request.role()));
         user.setMobileNumberEncrypted(storage.encryptText(request.mobileNumber()));
-        user.setSpecialty((request.specialty() == null ? DoctorSpecialty.GENERAL_PRACTICE : request.specialty()).name());
+        if (request.role() == Role.PATIENT) {
+            user.setAge(request.age());
+            user.setNationalIdEncrypted(storage.encryptText(request.nationalId()));
+        } else {
+            user.setSpecialty((request.specialty() == null ? DoctorSpecialty.GENERAL_PRACTICE : request.specialty()).name());
+        }
         user = users.save(user);
+        audit.record(user.getId(), request.role() == Role.PATIENT ? user.getId() : null,
+                request.role() == Role.PATIENT ? "PATIENT_ACCOUNT_SELF_REGISTERED" : "DOCTOR_ACCOUNT_SELF_REGISTERED", null);
         return response(user);
     }
 

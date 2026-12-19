@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#153f73">
+  <meta name="theme-color" content="#087e78">
   <title>Secure EHR · PPoS</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -11,12 +11,15 @@
   <header class="site-header">
     <a class="brand" href="/" aria-label="Secure EHR home">
       <span class="brand-mark" aria-hidden="true">E</span>
-      <span><strong>Secure EHR</strong><small>Clinic records · PPoS research workspace</small></span>
+      <span><strong>Secure EHR</strong><small>Patient and clinic information portal</small></span>
     </a>
     <nav class="header-nav" aria-label="Main navigation">
       <button id="navHome" type="button" class="button-quiet">Home</button>
+      <button id="navDashboard" type="button" class="button-quiet">Dashboard</button>
+      <button id="navAbout" type="button" class="button-quiet">About</button>
+      <button id="navExplore" type="button" class="button-quiet">Explore</button>
       <button id="navProfile" type="button" class="button-quiet" hidden>MY PROFILE</button>
-      <button id="navSignup" type="button" class="button-quiet">Create profile</button>
+      <button id="navSignup" type="button" class="button-quiet">Create account</button>
       <button id="navSignin" type="button">Sign in</button>
     </nav>
   </header>
@@ -25,61 +28,75 @@
     <section id="homeDashboard" class="home-dashboard">
       <section class="hero">
         <div class="hero-content">
-          <p class="eyebrow">CLINIC CARE, IN ONE PLACE</p>
-          <h1>Better care starts with a <span>clearer picture.</span></h1>
-          <p class="hero-copy">A clinic workspace for patient appointments, care requests, and coordinated doctor access.</p>
+          <p class="eyebrow">SECURE EHR · HELP &amp; SERVICES</p>
+          <h1>Your care information, <span>all in one place.</span></h1>
+          <p class="hero-copy">Find your patient and doctor services, learn how record access works, and get started with the right clinic workspace.</p>
           <div class="home-actions">
-            <button id="homeSignin" type="button">Choose your portal</button>
-            <button id="homeSignup" type="button" class="button-secondary">Join as a doctor</button>
-            <button id="homeOpRegistration" type="button" class="button-secondary">Register for OP</button>
+            <button id="homeSignin" type="button">Open the portal</button>
+            <button id="homeSignup" type="button" class="button-secondary">Create an account</button>
           </div>
         </div>
         <aside class="hero-aside" aria-label="How patient and doctor access works">
-          <p class="eyebrow">CARE BUILT AROUND CONSENT</p>
+          <p class="eyebrow">HOW SECURE EHR WORKS</p>
           <ol class="care-flow">
-            <li><span>01</span><div><strong>Patient chooses</strong><p>Grant a verified doctor time-limited access.</p></div></li>
-            <li><span>02</span><div><strong>Doctor supports</strong><p>Review and update records only with active access.</p></div></li>
-            <li><span>03</span><div><strong>Access stays visible</strong><p>Review or revoke permissions from your workspace.</p></div></li>
+            <li><span>01</span><div><strong>Patient records</strong><p>Patients can review and download their records.</p></div></li>
+            <li><span>02</span><div><strong>Doctor supports</strong><p>Verified doctors can review and update clinic records.</p></div></li>
+            <li><span>03</span><div><strong>Care stays connected</strong><p>Verified doctors coordinate care through the clinic workspace.</p></div></li>
           </ol>
         </aside>
       </section>
 
       <section class="home-features" aria-label="Portal features">
-        <article><span aria-hidden="true">01</span><div><strong>Patient records</strong><p>Review visit summaries and attached documents in one place.</p></div></article>
-        <article><span aria-hidden="true">02</span><div><strong>Care coordination</strong><p>Send a request to your doctor and follow its status.</p></div></article>
-        <article><span aria-hidden="true">03</span><div><strong>Permission control</strong><p>See and revoke active doctor access to your records.</p></div></article>
+        <article><span class="medical-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3v5a4 4 0 0 0 8 0V3M4 3h4m4 0h4m-6 9v2a5 5 0 0 0 10 0v-1m0 0a2 2 0 1 0 2 2"/><circle cx="19" cy="17" r="2"/></svg></span><div><strong>Medical records</strong><p>Review visit summaries, prescriptions, and attached documents in one place.</p></div></article>
+        <article><span class="medical-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11Z"/><path d="M7 12h3l1.5-3 2.2 6 1.3-3H18"/></svg></span><div><strong>Care coordination</strong><p>Doctors can review records and document care across the clinic.</p></div></article>
+        <article><span class="medical-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><strong>Verified care team</strong><p>Verified clinic doctors can review records and coordinate treatment.</p></div></article>
       </section>
 
-      <section class="portal-section" aria-labelledby="portalHeading">
+      <section class="about-section" aria-labelledby="aboutHeading">
+        <div class="about-icon medical-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3v5a4 4 0 0 0 8 0V3M4 3h4m4 0h4m-6 9v2a5 5 0 0 0 10 0v-1m0 0a2 2 0 1 0 2 2"/><circle cx="19" cy="17" r="2"/></svg></div>
+        <div><p class="eyebrow">ABOUT THE WEBSITE</p><h2 id="aboutHeading">A connected, patient first care experience</h2>
+          <p>Secure EHR helps patients and clinics manage health information in one place. Patients can review their records, while verified doctors can coordinate care and review clinic records. Administrators support provider verification and clinic accounts.</p>
+        </div>
+      </section>
+
+      <section class="explore-section" aria-labelledby="exploreHeading">
+        <div class="portal-heading"><div><p class="eyebrow">EXPLORE SERVICES</p><h2 id="exploreHeading">What you can do here</h2></div><p class="muted">Records, outpatient registration, treatments, and clinic workspaces.</p></div>
+        <div class="explore-grid">
+          <article class="explore-card"><span class="medical-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h3m-3 3h6"/></svg></span><h3>Patient records</h3><p>Review visit notes, diagnoses, prescriptions, lab and imaging reports, and attached documents. Download records from your patient workspace.</p><button type="button" class="button-secondary portal-login" data-portal-login="Patient">Patient sign in</button></article>
+          <article class="explore-card"><span class="medical-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3v5a4 4 0 0 0 8 0V3M4 3h4m4 0h4m-6 9v2a5 5 0 0 0 10 0v-1m0 0a2 2 0 1 0 2 2"/><circle cx="19" cy="17" r="2"/></svg></span><h3>Doctor workspace</h3><p>Review assigned clinic records, respond to patient care requests, and document consultations, treatment plans, and follow-up care.</p><button type="button" class="button-secondary portal-login" data-portal-login="Doctor">Doctor sign in</button></article>
+          <article class="explore-card"><span class="medical-icon" aria-hidden="true">OP</span><h3>Outpatient registration</h3><p>Request an OP visit by choosing a department, date, and time. The clinic routes your request to a matching doctor.</p><button id="exploreOpButton" type="button" class="button-secondary">Register for OP</button></article>
+          <article class="explore-card"><span class="medical-icon" aria-hidden="true">Rx</span><h3>Treatments and follow-up</h3><p>Doctors can record a diagnosis, medicines, treatment plan, duration, and follow-up notes for each clinical visit.</p><button type="button" class="button-secondary portal-login" data-portal-login="Doctor">Doctor sign in</button></article>
+          <article class="explore-card"><span class="medical-icon" aria-hidden="true">+</span><h3>Clinic administration</h3><p>Authorized clinic administrators manage doctor verification, patient accounts, outpatient requests, and audit ledger activity.</p><button type="button" class="button-secondary portal-login" data-portal-login="Administrator">Administrator sign in</button></article>
+        </div>
+      </section>
+
+      <section class="explore-op-section" aria-label="Outpatient registration">
         <div class="portal-heading">
           <div>
-            <p class="eyebrow">PATIENT &amp; DOCTOR WORKSPACES</p>
-            <h2 id="portalHeading">Who are you signing in as?</h2>
+            <p class="eyebrow">WORKSPACE DETAILS</p>
+            <h2 id="portalHeading">Secure clinic access</h2>
           </div>
           <p class="muted">Each workspace shows only the tools and records allowed for that account.</p>
         </div>
-        <div class="portal-grid">
+        <div class="portal-grid" hidden>
           <article class="portal-card">
             <span class="portal-icon patient-icon" aria-hidden="true">P</span>
             <p class="eyebrow">PATIENT PORTAL</p>
             <h3>Your health, your say</h3>
-            <p>View your care details, request support, and decide which verified doctor can access your records.</p>
+            <p>Review your health records and download complete record documents from your workspace.</p>
             <button type="button" class="button-secondary portal-login" data-portal-login="Patient">Patient sign in</button>
           </article>
           <article class="portal-card">
             <span class="portal-icon doctor-icon" aria-hidden="true">D</span>
             <p class="eyebrow">DOCTOR PORTAL</p>
             <h3>Care for your patients</h3>
-            <p>Manage patients you create for seven days, or patients an administrator authorizes for you.</p>
+            <p>Review and manage all clinic records, document care, and respond to patient requests.</p>
             <button type="button" class="button-secondary portal-login" data-portal-login="Doctor">Doctor sign in</button>
           </article>
         </div>
         <p class="portal-note">Doctor accounts require administrator verification. Patient accounts are created by verified doctors.</p>
-        <section class="admin-entry" aria-label="Administrator sign in">
-          <div>
-            <p class="eyebrow">ADMINISTRATOR ACCESS</p>
-            <p class="muted">For provider verification and account management.</p>
-          </div>
+        <section class="admin-entry" aria-label="Administrator sign in" hidden>
+          <div><p class="eyebrow">ADMINISTRATOR ACCESS</p><p class="muted">For provider verification and account management.</p></div>
           <button type="button" class="admin-signin-button portal-login" data-portal-login="Administrator">Administrator sign in</button>
         </section>
 
@@ -112,6 +129,21 @@
     </section>
 
     <section id="authPanel" class="auth-layout" hidden>
+      <aside class="auth-visual" aria-label="Clinical care illustration">
+        <div class="clinical-symbol" aria-hidden="true">
+          <svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M48 28v36c0 23 18 41 41 41s41-18 41-41V28" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+            <path d="M37 28h22M126 28h22" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="89" cy="127" r="13" stroke="currentColor" stroke-width="9"/>
+            <path d="M89 140v4c0 12 10 22 22 22h6" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="129" cy="166" r="9" fill="#159c8c"/>
+            <path d="M133 43h33M149.5 26.5v33" stroke="#159c8c" stroke-width="9" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="eyebrow">SECURE EHR · YOUR CARE, CONNECTED</p>
+        <h2>Care starts with a healthier way to stay connected.</h2>
+        <p>Review records, coordinate visits, and keep your clinic information in one secure place.</p>
+      </aside>
       <div id="signinPanel" class="card auth-card" hidden>
         <p class="eyebrow">WELCOME BACK</p>
         <h2 id="signinHeading">Sign in</h2>
@@ -124,11 +156,14 @@
           <div class="password-field"><input id="loginPassword" type="password" autocomplete="current-password" required><button type="button" class="password-toggle" data-password-target="loginPassword">Show</button></div>
           <button id="loginSubmit" type="submit">Sign in to your account</button>
         </form>
+        <p class="auth-switch">New to the clinic? <button id="signinCreateAccount" type="button" class="text-button">Create a doctor account</button></p>
       </div>
       <div id="signupPanel" class="card auth-card" hidden>
         <p class="eyebrow">CREATE PROFILE</p>
-        <h2>Create a doctor profile</h2>
+        <h2>Create an account</h2>
         <form id="registerForm">
+          <label for="registerRole">Account type</label>
+          <select id="registerRole"><option value="PATIENT">Patient</option><option value="DOCTOR">Doctor</option></select>
           <label for="registerName">Display name</label>
           <input id="registerName" maxlength="120" autocomplete="name" required>
           <label for="registerEmail">Email</label>
@@ -136,15 +171,22 @@
           <label for="registerMobile">Mobile number</label>
           <input id="registerMobile" type="tel" inputmode="tel" maxlength="30" autocomplete="tel" pattern="[+]?[0-9][0-9 .() -]{6,24}" title="Enter a phone number with country code, for example +1 555 123 4567.">
           <p class="contact-validation-note">Email and phone formats are checked. Account ownership is not verified with a code.</p>
-          <label for="registerSpecialty">Medical specialty</label>
-          <select id="registerSpecialty" required></select>
+          <div id="patientSignupFields" hidden>
+            <label for="registerAge">Age</label>
+            <input id="registerAge" type="number" min="0" max="130" inputmode="numeric">
+            <label for="registerNationalId">National ID <span class="hint">optional</span></label>
+            <input id="registerNationalId" maxlength="40" autocomplete="off">
+          </div>
+          <div id="doctorSignupFields" hidden>
+            <label for="registerSpecialty">Medical specialty</label>
+            <select id="registerSpecialty"></select>
+          </div>
           <label for="registerPassword">Password <span class="hint">12 characters minimum</span></label>
           <div class="password-field"><input id="registerPassword" type="password" minlength="12" maxlength="72" autocomplete="new-password" required><button type="button" class="password-toggle" data-password-target="registerPassword">Show</button></div>
-          <label for="registerRole">Account type</label>
-          <select id="registerRole"><option value="DOCTOR">Doctor</option></select>
-          <button type="submit" class="button-secondary">Create doctor account</button>
-          <p class="hint">Doctor profiles require administrator verification. Verified doctors create patient profiles.</p>
+          <button id="registerSubmit" type="submit" class="button-secondary">Create patient account</button>
+          <p id="signupRoleHint" class="hint">Patient accounts can sign in immediately. Your profile information can be updated from your account.</p>
         </form>
+        <p class="auth-switch">Already have an account? <button id="signupSignin" type="button" class="text-button">Sign in</button></p>
       </div>
     </section>
 
@@ -159,7 +201,7 @@
       <article id="profilePanel" class="card profile-card" hidden>
         <div class="card-heading" data-profile-basics><div><p class="eyebrow">MY PROFILE</p><h3>Profile details</h3></div></div>
         <div id="profileDetails" class="profile-details" data-profile-basics></div>
-        <section id="patientRecordProfile" hidden>
+        <section id="patientRecordProfile" class="card" data-view-panel="records" hidden>
           <div class="card-heading"><div><p class="eyebrow">MY MEDICAL RECORDS</p><h3>Records and costs</h3></div>
             <button id="refreshRecords" type="button" class="button-secondary">Refresh</button>
           </div>
@@ -171,11 +213,9 @@
       <section id="patientSpace" class="role-space" hidden>
         <aside class="workspace-sidebar" aria-label="Patient dashboard navigation">
           <p class="sidebar-label">PATIENT MENU</p>
-          <button type="button" data-workspace-view="profile">Profile</button>
           <button type="button" data-workspace-view="dashboard">Dashboard</button>
           <button type="button" data-workspace-view="records">Medical records</button>
           <button type="button" data-workspace-view="requests">Care requests</button>
-          <button type="button" data-workspace-view="permissions">Access permissions</button>
           <button id="patientLogout" type="button" class="button-quiet sidebar-logout">Sign out</button>
           <div class="sidebar-account"><span class="sidebar-avatar" aria-hidden="true">P</span><span><strong>Patient account</strong><small id="patientSidebarAccount"></small></span></div>
         </aside>
@@ -183,20 +223,19 @@
         <section class="dashboard-metrics" aria-label="Patient dashboard summary" data-view-panel="dashboard" hidden>
           <article class="metric-card"><span>MY RECORDS</span><strong id="patientMetricRecords">0</strong><small>Available in your profile</small></article>
           <article class="metric-card"><span>CARE REQUESTS</span><strong id="patientMetricRequests">0</strong><small>Waiting for a response</small></article>
-          <article class="metric-card"><span>DOCTOR ACCESS</span><strong id="patientMetricDoctors">0</strong><small>Active permissions</small></article>
           <article class="metric-card metric-card-accent"><span>ACCOUNT</span><strong id="patientMetricId">--</strong><small>Patient account ID</small></article>
         </section>
         <div class="section-heading" data-view-panel="dashboard" hidden>
-          <div><p class="eyebrow">PATIENT PORTAL</p><h2>Your care and permissions</h2></div>
+          <div><p class="eyebrow">PATIENT DASHBOARD</p><h2>Your health overview</h2></div>
         </div>
         <div class="dashboard-grid">
           <article class="card patient-help-card" data-view-panel="dashboard" hidden>
             <p class="eyebrow">PATIENT HELP</p>
             <h3>How can I help you find your way?</h3>
-            <p class="muted">Ask about using this portal, your account, access permissions, or care requests. This assistant cannot answer medical questions.</p>
+            <p class="muted">Ask about using this portal, your account, medical records, or care requests. This assistant cannot answer medical questions.</p>
             <form id="patientHelpForm" class="patient-help-form">
               <label for="patientHelpQuestion">Your question</label>
-              <div class="patient-help-input"><input id="patientHelpQuestion" maxlength="300" placeholder="For example: How do I revoke doctor access?" required><button type="submit">Ask</button></div>
+              <div class="patient-help-input"><input id="patientHelpQuestion" maxlength="300" placeholder="For example: How do I download a record?" required><button type="submit">Ask</button></div>
             </form>
             <div id="patientHelpAnswer" class="patient-help-answer" role="status" aria-live="polite" hidden></div>
           </article>
@@ -212,7 +251,6 @@
               <select id="careRequestType"><option value="APPOINTMENT">Appointment request (not a booking)</option><option value="RECORD_REVIEW">Review my records</option><option value="TREATMENT">Treatment support</option><option value="MEDICINE">Medicine question</option><option value="OTHER">Other care request</option></select>
               <div id="patientAppointmentFields" hidden>
                 <label for="patientRequestedDate">Preferred OP date</label><input id="patientRequestedDate" type="date">
-                <label class="consent-check"><input id="patientDoctorConsent" type="checkbox"><span>Allow this doctor up to 7 days of record access to respond.</span></label>
               </div>
               <label for="careRequestMessage">What do you need help with?</label>
               <textarea id="careRequestMessage" maxlength="1200" rows="3" required></textarea>
@@ -235,32 +273,16 @@
             </form>
           </article>
         </div>
-        <article id="patientAccessCard" class="card" data-view-panel="permissions" hidden>
-          <p class="eyebrow">DOCTOR ACCESS</p>
-          <h3>Access permissions</h3>
-          <p class="muted">The doctor who created your account receives access for seven days. Only an administrator can authorize another doctor. You can revoke an active grant at any time.</p>
-        </article>
-
-        <div class="dashboard-grid">
-          <article class="card" data-view-panel="permissions" hidden>
-            <div class="card-heading">
-              <div><p class="eyebrow">ACCESS CONTROL</p><h3>Doctor permissions</h3></div>
-              <button id="refreshGrants" type="button" class="button-secondary">Refresh</button>
-            </div>
-            <div id="patientGrants" class="list"></div>
-          </article>
-        </div>
         </div>
       </section>
 
       <section id="doctorSpace" class="role-space" hidden>
         <aside class="workspace-sidebar doctor-sidebar" aria-label="Doctor dashboard navigation">
           <p class="sidebar-label">DOCTOR MENU</p>
-          <button type="button" data-workspace-view="profile">Profile</button>
           <button type="button" data-workspace-view="dashboard">Dashboard</button>
           <button type="button" data-workspace-view="patients">Patient accounts</button>
           <button type="button" data-workspace-view="requests">Care requests</button>
-          <button type="button" data-workspace-view="records">Find a patient</button>
+          <button type="button" data-workspace-view="records">All medical records</button>
           <button type="button" data-workspace-view="clinical-records">Clinical records</button>
           <button type="button" data-workspace-view="profile-security">Profile &amp; security</button>
           <button id="doctorLogout" type="button" class="button-quiet sidebar-logout">Sign out</button>
@@ -271,10 +293,11 @@
           <article class="metric-card"><span>CARE REQUESTS</span><strong id="doctorMetricRequests">0</strong><small>Assigned to you</small></article>
           <article class="metric-card"><span>NEEDS RESPONSE</span><strong id="doctorMetricPending">0</strong><small>Pending patient requests</small></article>
           <article class="metric-card"><span>ACCOUNT STATUS</span><strong>Verified</strong><small>Provider access active</small></article>
+          <article class="metric-card"><span>RECORDS IN VIEW</span><strong id="doctorMetricRecords">0</strong><small>For selected patient</small></article>
           <article class="metric-card metric-card-accent"><span>DOCTOR ID</span><strong id="doctorMetricId">--</strong><small>Your account ID</small></article>
         </section>
         <div class="section-heading" data-view-panel="dashboard" hidden>
-          <div><p class="eyebrow">PROVIDER PORTAL</p><h2>Patient records</h2></div>
+          <div><p class="eyebrow">DOCTOR DASHBOARD</p><h2>Clinical activity</h2></div>
         </div>
         <article id="doctorAccountCard" class="card" data-view-panel="patients" hidden>
           <p class="eyebrow">PATIENT PROVISIONING</p>
@@ -296,12 +319,7 @@
           <div id="doctorOpRequests" class="list"></div>
         </article>
         <article id="doctorLookupCard" class="card" data-view-panel="records" hidden>
-          <p class="muted">Enter a patient ID to load records. You automatically have seven days of access to patients you created. For another doctor's patient, an administrator must grant your verified account access. Access expires or can be revoked.</p>
-          <form id="doctorLookupForm" class="lookup-form">
-            <div><label for="doctorPatientId">Patient account ID</label><input id="doctorPatientId" inputmode="numeric" pattern="[0-9]+" required></div>
-            <button type="submit">Load authorized records</button>
-          </form>
-          <button id="doctorEditPatient" type="button" class="button-secondary" hidden>Edit patient details</button>
+          <div class="card-heading"><div><p class="eyebrow">CLINIC RECORDS</p><h3>All stored patient records</h3></div><button id="refreshDoctorRecords" type="button" class="button-secondary">Refresh records</button></div>
           <div id="doctorRecords" class="list"></div>
           <div id="doctorRecordDetail" class="record-detail" hidden></div>
         </article>
@@ -311,7 +329,7 @@
           <form id="doctorCreateRecordForm" class="admin-form">
             <div><label for="doctorRecordPatientId">Patient account ID</label><input id="doctorRecordPatientId" inputmode="numeric" required></div>
             <div><label for="doctorRecordTitle">Record title</label><input id="doctorRecordTitle" maxlength="120" required></div>
-            <div><label for="doctorRecordType">Record category</label><select id="doctorRecordType"><option value="VISIT_NOTE">Visit note</option><option value="DIAGNOSIS">Diagnosis</option><option value="PRESCRIPTION">Prescription</option><option value="LAB_RESULT">Lab result</option><option value="IMAGING">Imaging</option><option value="DISCHARGE_SUMMARY">Discharge summary</option><option value="GENERAL">General / other</option></select></div>
+            <div><label for="doctorRecordType">Document type</label><select id="doctorRecordType"><option value="CONSULTATION_NOTE">Consultation note</option><option value="PROGRESS_NOTE">Progress note</option><option value="DIAGNOSIS">Diagnosis</option><option value="PRESCRIPTION">Prescription</option><option value="MEDICATION_LIST">Medication list</option><option value="LAB_REPORT">Laboratory report</option><option value="IMAGING_REPORT">Imaging report</option><option value="PROCEDURE_REPORT">Procedure report</option><option value="DISCHARGE_SUMMARY">Discharge summary</option><option value="REFERRAL_LETTER">Referral letter</option><option value="IMMUNIZATION">Immunization record</option><option value="GENERAL">General / other</option></select></div>
             <div><label for="doctorDisease">Disease / diagnosis</label><input id="doctorDisease" maxlength="160"></div>
             <div><label for="doctorEncounterType">Encounter type</label><select id="doctorEncounterType"><option value="OP">Outpatient</option><option value="IP">Inpatient</option></select></div>
             <div><label for="doctorTreatmentDays">Treatment duration (days)</label><input id="doctorTreatmentDays" type="number" min="0" max="3650"></div>
@@ -355,17 +373,16 @@
         <aside class="admin-workspace-sidebar" aria-label="Administrator dashboard navigation">
           <p class="sidebar-label">CLINIC ADMIN</p>
           <button type="button" data-admin-scroll="adminMetrics">Dashboard</button>
-          <button type="button" data-admin-scroll="adminUsersCard">Doctor &amp; patient list</button>
-          <button type="button" data-admin-scroll="adminCreateAccountCard">Add doctor</button>
+          <button type="button" data-admin-scroll="adminUsersCard">Doctor and patient list</button>
+          <button type="button" data-admin-scroll="adminCreateAccountCard">Create account</button>
           <button type="button" data-admin-scroll="adminRecordsCard">Patient records</button>
-          <button type="button" data-admin-scroll="adminRequestsCard">Requests</button>
-          <button type="button" data-admin-scroll="adminOpCard">OP registrations</button>
+          <button type="button" data-admin-scroll="adminOpCard">OP registration</button>
           <button id="adminLogout" type="button" class="button-quiet sidebar-logout">Sign out</button>
           <div class="sidebar-account"><span class="sidebar-avatar admin-avatar" aria-hidden="true">A</span><span><strong>Administrator</strong><small>Clinic workspace</small></span></div>
         </aside>
         <div class="admin-main">
         <div class="section-heading">
-          <div><p class="eyebrow">ADMINISTRATION</p><h2>Account management</h2></div>
+          <div><p class="eyebrow">ADMINISTRATOR DASHBOARD</p><h2 id="adminDashboardTitle">Clinic overview</h2></div>
         </div>
         <section id="adminMetrics" class="dashboard-metrics admin-metrics" aria-label="Administrator account summary">
           <article class="metric-card"><span>REGISTERED ACCOUNTS</span><strong id="adminMetricAccounts">0</strong><small>All account roles</small></article>
@@ -373,8 +390,10 @@
           <article class="metric-card"><span>VERIFIED DOCTORS</span><strong id="adminMetricDoctors">0</strong><small>Provider accounts</small></article>
           <article class="metric-card metric-card-accent"><span>AWAITING REVIEW</span><strong id="adminMetricPending">0</strong><small>Doctors to verify</small></article>
           <article class="metric-card"><span>OP REGISTRATIONS</span><strong id="adminMetricOp">0</strong><small>Submitted outpatient requests</small></article>
+          <article class="metric-card"><span>RECORDS IN VIEW</span><strong id="adminMetricRecords">0</strong><small>For selected patient</small></article>
         </section>
         <article id="adminCreateAccountCard" class="card">
+          <div class="card-heading"><div><p class="eyebrow">CLINIC ACCOUNTS</p><h3>Create a doctor account</h3></div></div>
           <p class="muted">Doctor accounts created here are verified and can receive OP bookings. Self-registered doctor profiles require administrator verification before sign-in.</p>
           <form id="adminCreateForm" class="admin-form">
             <div><label for="adminDisplayName">Display name</label><input id="adminDisplayName" maxlength="120" required></div>
@@ -387,7 +406,7 @@
         </article>
         <article id="adminUsersCard" class="card">
           <div class="card-heading">
-            <div><p class="eyebrow">REGISTERED USERS</p><h3>Accounts</h3></div>
+            <div><p class="eyebrow">REGISTERED USERS</p><h3>Doctor and patient accounts</h3></div>
             <button id="refreshUsers" type="button" class="button-secondary">Refresh</button>
           </div>
           <div class="admin-user-panels">
@@ -415,24 +434,20 @@
         </article>
         <article class="card" id="adminRecordsCard">
           <p class="eyebrow">PATIENT RECORDS</p>
-          <h3>Manage a patient's records</h3>
+          <h3>All stored patient records</h3>
+          <button id="refreshAdminAllRecords" type="button" class="button-secondary">Refresh all records</button>
+          <div id="adminAllRecords" class="list"></div>
+          <div id="adminAllRecordDetail" class="record-detail" hidden></div>
+          <hr>
+          <h3>Manage an individual patient's records</h3>
           <form id="adminPatientLookupForm" class="lookup-form">
             <div><label for="adminPatientId">Patient account ID</label><input id="adminPatientId" inputmode="numeric" pattern="[0-9]+" required></div>
             <button type="submit">Load patient records</button>
           </form>
-          <div class="card-heading">
-            <div><p class="eyebrow">TOKEN &amp; ACCESS CONTROL</p><h3>Patient-specific doctor grants</h3></div>
-          </div>
-          <p class="muted">Load a patient by ID, then grant a verified doctor temporary permission to view and update that patient's records. Grants are checked by the server, expire automatically, and can be revoked here. Existing legacy grants without a recorded issuer are inactive and must be reissued by an administrator. No bearer token is exposed or shared.</p>
-          <form id="adminDoctorGrantForm" class="lookup-form" hidden>
-            <div><label for="adminDoctorEmail">Assign verified doctor</label><select id="adminDoctorEmail" required></select></div>
-            <div><label for="adminGrantDuration">Access duration (hours)</label><input id="adminGrantDuration" type="number" min="1" max="168" value="24" required></div>
-            <button type="submit">Grant doctor access</button>
-          </form>
-          <div id="adminDoctorGrants" class="list"></div>
+          <p id="adminSelectedPatientRecordCount" class="muted"></p>
           <form id="adminCreateRecordForm" class="admin-form" hidden>
             <div><label for="adminRecordTitle">Record title</label><input id="adminRecordTitle" maxlength="120" required></div>
-            <div><label for="adminRecordType">Record category</label><select id="adminRecordType"><option value="VISIT_NOTE">Visit note</option><option value="DIAGNOSIS">Diagnosis</option><option value="PRESCRIPTION">Prescription</option><option value="LAB_RESULT">Lab result</option><option value="IMAGING">Imaging</option><option value="DISCHARGE_SUMMARY">Discharge summary</option><option value="GENERAL">General / other</option></select></div>
+            <div><label for="adminRecordType">Document type</label><select id="adminRecordType"><option value="CONSULTATION_NOTE">Consultation note</option><option value="PROGRESS_NOTE">Progress note</option><option value="DIAGNOSIS">Diagnosis</option><option value="PRESCRIPTION">Prescription</option><option value="MEDICATION_LIST">Medication list</option><option value="LAB_REPORT">Laboratory report</option><option value="IMAGING_REPORT">Imaging report</option><option value="PROCEDURE_REPORT">Procedure report</option><option value="DISCHARGE_SUMMARY">Discharge summary</option><option value="REFERRAL_LETTER">Referral letter</option><option value="IMMUNIZATION">Immunization record</option><option value="GENERAL">General / other</option></select></div>
             <div><label for="adminRecordDisease">Disease / diagnosis</label><input id="adminRecordDisease" maxlength="160"></div>
             <div><label for="adminEncounterType">Encounter type</label><select id="adminEncounterType"><option value="OP">Outpatient</option><option value="IP">Inpatient</option></select></div>
             <div><label for="adminTreatmentDays">Treatment duration (days)</label><input id="adminTreatmentDays" type="number" min="0" max="3650"></div>

@@ -4,7 +4,6 @@ import edu.ehr.domain.MedicalAttachment;
 import edu.ehr.domain.Role;
 import edu.ehr.domain.UserAccount;
 import edu.ehr.repo.UserAccountRepository;
-import edu.ehr.service.AccessService;
 import edu.ehr.service.AuditService;
 import edu.ehr.service.MedicalAttachmentService;
 import jakarta.validation.constraints.NotNull;
@@ -28,14 +27,12 @@ public class MedicalAttachmentController {
 
     private final MedicalAttachmentService attachments;
     private final UserAccountRepository users;
-    private final AccessService access;
     private final AuditService audit;
 
     public MedicalAttachmentController(MedicalAttachmentService attachments, UserAccountRepository users,
-                                       AccessService access, AuditService audit) {
+                                       AuditService audit) {
         this.attachments = attachments;
         this.users = users;
-        this.access = access;
         this.audit = audit;
     }
 
@@ -94,7 +91,6 @@ public class MedicalAttachmentController {
         if (actor.getRole() == Role.ADMIN && actor.isVerified()) return actor;
         if (actor.getRole() == Role.PATIENT && actorId.equals(patientId) && !write) return actor;
         if (actor.getRole() == Role.DOCTOR && actor.isVerified()) {
-            access.requireActive(patientId, actorId);
             return actor;
         }
         throw new ResponseStatusException(HttpStatus.FORBIDDEN,
